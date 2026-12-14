@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Digital Greeting Card Maker</title>
+<meta name="claude:search" content="An interactive digital greeting card maker for Christmas, New Year, birthdays, Valentine's Day and thank-you notes. Pick colors, a border pattern and a winter scene, write a short note, then click the card to open it like a real paper card while snow falls. Soft pink and powder-blue storybook look; also called an e-card or holiday card creator.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Pinyon+Script&family=Gaegu:wght@400;700&family=Cormorant+Garamond:ital,wght@1,500&display=swap" rel="stylesheet">
+<style>
+:root{--accent:#cf6f9c;--scallop:#f5c3d3;--bg1:#d3e6f1;--bg2:#eaf3f8;--ink:#6b3a52}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{font-family:'Gaegu',system-ui,sans-serif;color:var(--ink);background:linear-gradient(180deg,var(--bg1),var(--bg2));transition:background .6s;overflow-x:hidden}
+#snow{position:fixed;inset:0;pointer-events:none;z-index:5}
+.app{min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:14px 12px 24px;gap:14px}
+.brand{font-family:'Cormorant Garamond',serif;font-style:italic;font-size:22px;color:var(--accent);letter-spacing:.5px}
+.layout{display:flex;gap:22px;align-items:flex-start;justify-content:center;width:100%;max-width:1040px;flex-wrap:wrap}
+.stage{flex:1 1 560px;min-width:300px;height:520px;display:flex;align-items:center;justify-content:center;perspective:2000px;position:relative;overflow:visible}
+.scaler{transform-origin:center;width:300px;height:420px;position:relative}
+.book{position:relative;width:300px;height:420px;transform-style:preserve-3d;transition:transform 1.1s cubic-bezier(.6,.05,.2,1);cursor:pointer;outline:none}
+.book.open{transform:translateX(150px)}
+.page{position:absolute;inset:0;border-radius:4px 10px 10px 4px;background:#fffdfa;box-shadow:0 18px 40px rgba(60,80,110,.25),0 2px 6px rgba(60,80,110,.15);overflow:hidden}
+.right{z-index:1}
+.cover{position:absolute;inset:0;transform-origin:left center;transform-style:preserve-3d;transition:transform 1.1s cubic-bezier(.6,.05,.2,1);z-index:3}
+.book.open .cover{transform:rotateY(-180deg)}
+.face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:4px 10px 10px 4px;overflow:hidden;background:#fbf9fb;box-shadow:0 18px 40px rgba(60,80,110,.25)}
+.face.back{transform:rotateY(180deg);border-radius:10px 4px 4px 10px;background:#fffdfa}
+.front .small{position:absolute;top:14px;width:100%;text-align:center;font-family:'Cormorant Garamond',serif;font-style:italic;color:var(--accent);font-size:15px;opacity:.9}
+.front h1{margin:0;position:absolute;top:36px;left:0;width:100%;text-align:center;font-family:'Pinyon Script',cursive;font-weight:400;color:var(--accent);font-size:54px;line-height:.82;transition:color .5s}
+.front h1 span{display:block}
+.front h1 span+span{margin-left:34px;margin-top:2px}
+.front .oval{position:absolute;left:40px;bottom:8px;width:220px;height:275px}
+.hint{position:absolute;bottom:-34px;width:100%;text-align:center;font-size:17px;opacity:.7}
+.inner{position:absolute;inset:0;padding:30px 28px 24px;display:flex;flex-direction:column}
+.inner .band{position:absolute;left:0;right:0;height:16px;opacity:.55}
+.inner .band.t{top:0}.inner .band.b{bottom:0}
+.greet{font-family:'Pinyon Script',cursive;font-size:38px;color:var(--accent);line-height:1.05;margin:2px 0 10px;word-break:break-word}
+.letter{font-size:21px;line-height:1.22;white-space:pre-wrap;word-break:break-word;flex:1;overflow:hidden}
+.signed{font-family:'Pinyon Script',cursive;font-size:30px;color:var(--accent);text-align:right;margin-top:6px;word-break:break-word}
+.leftpage{position:absolute;inset:0;display:flex;align-items:center;justify-content:center}
+.leftpage .tile{position:absolute;inset:14px;border-radius:6px;opacity:.7}
+.leftpage .badge{position:relative;background:#fffdfa;border-radius:50%;width:150px;height:150px;display:flex;align-items:center;justify-content:center;text-align:center;font-family:'Pinyon Script',cursive;font-size:30px;color:var(--accent);line-height:1;padding:18px;box-shadow:0 0 0 6px var(--scallop)}
+.dots i{position:absolute;width:7px;height:7px;border-radius:50%;background:var(--dot,#3f7d4f);box-shadow:0 0 0 2px #8fbf86 inset}
+.ib{width:44px;height:44px;border-radius:13px;border:0;background:var(--accent);cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0;box-shadow:0 4px 12px rgba(0,0,0,.15);transition:transform .15s}.ib:hover{transform:scale(1.07)}.ib svg{width:24px;height:24px;transition:transform .5s}.ib .ie{display:none}.ib.closed .ie{display:block}.ib.closed .ix{display:none}.ib[hidden]{display:none}
+.controls{align-items:center;display:flex;gap:10px;justify-content:center;margin-top:44px;position:relative;z-index:6}
+.pill{font-family:inherit;font-size:16px;padding:6px 16px;border-radius:999px;border:1.5px solid #c7b6bf;background:#f7f4f4;color:#7a5666;cursor:pointer}
+.pill.hot{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:700}
+.panel{flex:0 0 330px;max-width:100%;background:rgba(255,255,255,.7);backdrop-filter:blur(6px);border-radius:20px;padding:18px 18px 16px;box-shadow:0 10px 30px rgba(80,100,130,.18);border:1.5px solid rgba(255,255,255,.9);z-index:6;position:relative}
+.panel h2{font-family:'Pinyon Script',cursive;font-weight:400;font-size:34px;margin:0 0 6px;color:var(--accent)}
+.panel label{display:flex;justify-content:space-between;font-weight:700;font-size:15px;margin:12px 0 4px}
+.panel label small{font-weight:400;opacity:.6}
+.opts{display:flex;gap:6px}
+.opt{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;background:none;border:0;padding:0;font-family:inherit;font-size:12px;color:#7a5666;cursor:pointer;min-width:0}
+.opt .sw{width:100%;max-width:48px;aspect-ratio:1;border-radius:50%;border:2px solid #d9cdd3;overflow:hidden;background:#fff;position:relative;transition:transform .15s}
+.opt[aria-pressed=true] .sw{border-color:var(--accent);box-shadow:0 0 0 3px #fff,0 0 0 5px var(--accent)}
+.opt:hover .sw{transform:scale(1.06)}
+.opt.sq .sw{border-radius:10px}
+.sw svg{width:100%;height:100%;display:block}
+input[type=text],textarea{width:100%;font-family:inherit;font-size:17px;color:var(--ink);padding:7px 10px;border-radius:10px;border:1.5px solid #cfc2c9;background:#fff;resize:none}
+input:focus,textarea:focus{outline:2px solid var(--accent);outline-offset:0}
+.row{display:flex;gap:10px;margin-top:16px}
+.row .pill{flex:1;padding:9px}
+.copybox{display:none;margin-top:10px}
+.copybox.show{display:block}
+body.preview .panel,body.preview .brand{display:none}
+body.preview .layout{justify-content:center}
+body.preview .stage{height:80vh}
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,40px);background:#4b2f3c;color:#fff;padding:9px 18px;border-radius:999px;opacity:0;transition:.3s;z-index:20;font-size:17px}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+
+.modal{position:fixed;inset:0;background:rgba(60,40,60,.45);display:none;align-items:center;justify-content:center;z-index:30;padding:12px}
+.modal.show{display:flex}
+.sheet{background:#fffaf6;border-radius:20px;padding:16px;max-width:380px;width:100%;box-shadow:0 20px 60px rgba(0,0,0,.3);max-height:96vh;overflow:auto}
+.sheet h3{font-family:'Pinyon Script',cursive;font-weight:400;font-size:30px;margin:0 0 8px;color:var(--accent)}
+#pad,#ppad{display:block;width:100%;max-width:320px;margin:0 auto;aspect-ratio:4/5;border-radius:12px;border:1.5px solid #d9cdd3;touch-action:none;cursor:crosshair;background:#fffaf3}
+.tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:center;margin:10px 0}
+.dot{width:26px;height:26px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1.5px #cdbfc6;cursor:pointer;padding:0}
+.dot[aria-pressed=true]{box-shadow:0 0 0 3px var(--accent)}
+.sz{width:30px;height:30px;border-radius:50%;border:1.5px solid #cdbfc6;background:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0}
+.sz i{display:block;border-radius:50%;background:#6b3a52}
+.sz[aria-pressed=true]{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent)}
+.thumbimg{width:100%;height:100%;object-fit:cover;display:block}
+.plus{display:flex;align-items:center;justify-content:center;width:100%;height:100%;font-size:22px;color:#b98aa3}
+.padhint{text-align:center;font-size:15px;opacity:.7;margin:6px 0 0}#ppad{cursor:grab}#ppad:active{cursor:grabbing}#zoom{width:70%;accent-color:var(--accent)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}.chips .pill{padding:4px 12px}.chips .pill[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:700}
+@media(max-width:900px){.panel{flex-basis:100%;max-width:420px}.stage{height:470px;flex-basis:100%}}
+@media(prefers-reduced-motion:reduce){.book,.cover{transition-duration:.01s}}
+</style>
+</head>
+<body>
+<canvas id="snow"></canvas>
+<div class="app">
+  <div class="brand">greeting cards</div>
+  <div class="layout">
+    <div class="stage" id="stage">
+      <div class="scaler" id="scaler">
+        <div class="book" id="book" tabindex="0" role="button" aria-label="Christmas card. Press to open or close">
+          <div class="page right">
+            <div class="inner">
+              <div class="band t" id="bandT"></div><div class="band b" id="bandB"></div>
+              <div class="dots" id="dots"></div>
+              <div class="greet" id="oGreet"></div>
+              <div class="letter" id="oLetter"></div>
+              <div class="signed" id="oSigned"></div>
+            </div>
+          </div>
+          <div class="cover">
+            <div class="face front">
+              <div class="small">greeting cards</div>
+              <h1><span>Happy</span><span>Holidays</span></h1>
+              <svg class="oval" id="oval" viewBox="0 0 200 250"></svg>
+            </div>
+            <div class="face back">
+              <div class="leftpage"><div class="tile" id="tile"></div><div class="badge" id="badge">Merry &amp; Bright</div></div>
+            </div>
+          </div>
+        </div>
+        <div class="hint" id="hint">click the card to open</div>
+        <div class="controls">
+          <button class="ib" id="bClose" aria-label="Close the card" title="Close the card"><svg class="ix" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" stroke="#fff" stroke-width="3.6" stroke-linecap="round"/></svg><svg class="ie" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M1.8 12S5.8 5 12 5s10.2 7 10.2 7-4 7-10.2 7S1.8 12 1.8 12z"/><circle cx="12" cy="12" r="3.2"/></svg></button>
+          <button class="ib" id="bDl" aria-label="Download the card" title="Download the card" hidden><svg viewBox="0 0 24 24"><path d="M12 4v10M7.5 10.5L12 15l4.5-4.5M5.5 19h13" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg></button>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel" id="panel">
+      <h2>Make your card</h2>
+      <label>Occasion</label><div class="chips" id="occs"></div>
+      <label>Cover title <small id="cT">0/26</small></label><input type="text" id="iTitle" maxlength="26">
+      <label>Colors</label><div class="opts" id="colors"></div>
+      <label>Pattern</label><div class="opts" id="patterns"></div>
+      <label>Picture inside</label><div class="opts" id="pics"></div>
+      <label>Shape</label><div class="opts" id="shapes"></div>
+      <label>Edge</label><div class="opts" id="edges"></div>
+      <label>Greeting <small id="cG">0/22</small></label>
+      <input type="text" id="iGreet" maxlength="22" value="Dear Friends">
+      <label>Your letter <small id="cL">0/320</small></label>
+      <textarea id="iLetter" rows="4" maxlength="320" placeholder="A wish, a memory, a thank-you for this year…">Wishing you a cozy, candle-lit season, hot cocoa in both hands, and a year ahead as kind as you've been to me.</textarea>
+      <label>Signed <small>up to 24</small></label>
+      <input type="text" id="iSigned" maxlength="24" value="With love, Mia">
+      <div class="row"><button class="pill" id="bReset">start over</button><button class="pill hot" id="bCopy">copy message</button></div>
+      <div class="copybox" id="copybox"><textarea id="copyArea" rows="4" readonly></textarea></div>
+    </div>
+  </div>
+</div>
+<div class="modal" id="drawModal"><div class="sheet">
+  <h3>Draw your picture</h3>
+  <canvas id="pad" width="320" height="400"></canvas>
+  <div class="tools" id="colorTools"></div>
+  <div class="tools" id="sizeTools"></div>
+  <div class="tools"><button class="pill" id="dUndo">undo</button><button class="pill" id="dEraser" aria-pressed="false">eraser</button><button class="pill" id="dClear">clear</button></div>
+  <div class="row"><button class="pill" id="dCancel">cancel</button><button class="pill hot" id="dUse">use drawing</button></div>
+</div></div>
+<div class="modal" id="photoModal"><div class="sheet">
+  <h3>Position your photo</h3>
+  <canvas id="ppad" width="320" height="400"></canvas>
+  <p class="padhint">drag to move · slide or pinch to zoom out so nothing is cropped</p>
+  <div class="tools"><input type="range" id="zoom" min="0" max="100" value="0" aria-label="Zoom"></div>
+  <div class="tools"><button class="pill" id="pFit">fit whole photo</button><button class="pill" id="pFill">fill frame</button><button class="pill" id="pNew">new photo</button></div>
+  <div class="row"><button class="pill" id="pCancel">cancel</button><button class="pill hot" id="pUse">use photo</button></div>
+</div></div>
+<input type="file" id="fileIn" accept="image/*" hidden>
+<div class="toast" id="toast"></div>
+
+<script>
+const $=id=>document.getElementById(id);
+const THEMES=[
+ {n:'Classic',a:'#cf6f9c',s:'#f5c3d3',b1:'#d3e6f1',b2:'#eaf3f8'},
+ {n:'Violet & mint',a:'#8f6bc4',s:'#d9ccf0',b1:'#d4eee3',b2:'#eef8f3'},
+ {n:'Peach & sage',a:'#d27a52',s:'#f7cdb5',b1:'#dce7d2',b2:'#f1f6ec'},
+ {n:'Powder & butter',a:'#5b8fc4',s:'#bcd7f0',b1:'#faefc4',b2:'#fdf8e3'},
+ {n:'Rose & pistachio',a:'#c24a6b',s:'#f2b5c2',b1:'#d9eac6',b2:'#eff7e5'}
+];
+const PATS={
+ Stripes:c=>`<svg xmlns="http://www.w3.org/2000/svg" width="28" height="28"><rect x="3" width="5" height="28" fill="${c}"/><rect x="15" width="2" height="28" fill="${c}"/></svg>`,
+ Wavy:c=>`<svg xmlns="http://www.w3.org/2000/svg" width="40" height="20"><path d="M0 10 Q10 0 20 10 T40 10" fill="none" stroke="${c}" stroke-width="3"/></svg>`,
+ Zigzag:c=>`<svg xmlns="http://www.w3.org/2000/svg" width="24" height="16"><path d="M0 12 L6 4 L12 12 L18 4 L24 12" fill="none" stroke="${c}" stroke-width="2.5"/></svg>`,
+ Loops:c=>`<svg xmlns="http://www.w3.org/2000/svg" width="36" height="24"><path d="M2 16 C8 2 18 2 14 12 C12 18 6 14 12 8 C20 2 28 10 34 16" fill="none" stroke="${c}" stroke-width="2.2" stroke-linecap="round"/></svg>`,
+ Snowfall:c=>`<svg xmlns="http://www.w3.org/2000/svg" width="40" height="40"><g stroke="${c}" stroke-width="2" stroke-linecap="round"><path d="M10 6v8M6 10h8M7.2 7.2l5.6 5.6M12.8 7.2l-5.6 5.6"/><path d="M30 26v8M26 30h8M27.2 27.2l5.6 5.6M32.8 27.2l-5.6 5.6"/></g><circle cx="30" cy="8" r="2" fill="${c}"/><circle cx="8" cy="31" r="2" fill="${c}"/></svg>`
+};
+const uri=s=>"url(\"data:image/svg+xml,"+encodeURIComponent(s)+"\")";
+
+/* ---------- scene illustrations (viewBox 0 0 200 250) ---------- */
+function dots(n,seed,y0,y1){let s=seed,o='';const r=()=>(s=(s*9301+49297)%233280)/233280;for(let i=0;i<n;i++)o+=`<circle cx="${(r()*200).toFixed(1)}" cy="${(y0+r()*(y1-y0)).toFixed(1)}" r="${(0.8+r()*1.6).toFixed(1)}" fill="#fff" opacity="${(.6+r()*.4).toFixed(2)}"/>`;return o}
+const pine=(x,y,h,c='#4f6d6b')=>`<polygon points="${x},${y} ${x-h*.28},${y+h*.55} ${x+h*.28},${y+h*.55}" fill="${c}"/><polygon points="${x},${y+h*.22} ${x-h*.34},${y+h*.8} ${x+h*.34},${y+h*.8}" fill="${c}"/><polygon points="${x},${y+h*.5} ${x-h*.4},${y+h} ${x+h*.4},${y+h}" fill="${c}"/>`;
+const house=(x,y,w,h,wall,roof='#f7f5fa')=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${wall}"/><polygon points="${x-8},${y+3} ${x+w/2},${y-h*.55} ${x+w+8},${y+3}" fill="${roof}"/><rect x="${x+w*.18}" y="${y+h*.28}" width="${w*.22}" height="${h*.3}" fill="#ffd47a"/><rect x="${x+w*.6}" y="${y+h*.28}" width="${w*.22}" height="${h*.3}" fill="#ffd47a"/>`;
+const HRT=(x,y,s,c,o=1)=>`<path transform="translate(${x} ${y}) scale(${s})" d="M0 6C-14-4-12-16-4-14C-1-13 0-10 0-9C0-10 1-13 4-14C12-16 14-4 0 6Z" fill="${c}" opacity="${o}"/>`;
+const FLW=(x,y,r,pc,cc)=>{let o='';for(let i=0;i<6;i++)o+=`<ellipse cx="${x}" cy="${y-r*.62}" rx="${r*.36}" ry="${r*.62}" fill="${pc}" transform="rotate(${i*60} ${x} ${y})"/>`;return o+`<circle cx="${x}" cy="${y}" r="${r*.3}" fill="${cc}"/>`};
+const BURST=(x,y,r,c)=>{let o='';for(let i=0;i<14;i++){const a=i/14*6.2832,ca=Math.cos(a),sa=Math.sin(a);o+=`<line x1="${x+ca*r*.35}" y1="${y+sa*r*.35}" x2="${x+ca*r}" y2="${y+sa*r}" stroke="${c}" stroke-width="2" stroke-linecap="round"/><circle cx="${x+ca*(r+5)}" cy="${y+sa*(r+5)}" r="1.8" fill="${c}"/>`}return o};
+const CONF=(n,seed,y0,y1)=>{let s=seed,o='';const r=()=>(s=(s*9301+49297)%233280)/233280,cs=['#ff8fab','#ffd166','#8fd3ff','#a7e3b5','#c4a6f2'];for(let i=0;i<n;i++)o+=`<rect x="${(r()*200).toFixed(1)}" y="${(y0+r()*(y1-y0)).toFixed(1)}" width="5" height="3" fill="${cs[i%5]}" transform="rotate(${(r()*180).toFixed(0)} 100 125)"/>`;return o};
+const SCENES={
+Village:()=>`<defs><linearGradient id="gv" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e5d3e9"/><stop offset=".6" stop-color="#f8e2d8"/></linearGradient></defs>
+<rect width="200" height="250" fill="url(#gv)"/>
+<polygon points="0,150 45,106 82,138 122,98 172,142 200,122 200,250 0,250" fill="#aeb3cf"/>
+<polygon points="122,98 112,110 122,106 130,112" fill="#fff"/><polygon points="45,106 36,117 46,113 54,118" fill="#fff"/>
+${pine(20,128,36)}${pine(60,138,30)}${pine(150,126,38)}${pine(184,134,32)}
+<rect x="93" y="118" width="14" height="24" fill="#f3efe8"/><polygon points="90,119 100,104 110,119" fill="#9c6c6c"/><path d="M100 104V92M96 97h8" stroke="#8a7a7a" stroke-width="1.6"/>
+<ellipse cx="100" cy="205" rx="130" ry="52" fill="#fbf9fb"/>
+${house(14,160,58,42,'#b87a5e')}${house(128,158,60,44,'#a96b52')}
+<polygon points="100,126 80,168 120,168" fill="#3f6c58"/><polygon points="100,146 72,196 128,196" fill="#3a6652"/>
+<polygon points="100,126 91,142 109,142" fill="#f6f6fa" opacity=".9"/>
+<path d="M82 160l18 10 18-10M78 182l22 12 22-12" stroke="#fff7e0" stroke-width="2.5" fill="none" stroke-dasharray="1 7" stroke-linecap="round"/>
+<polygon points="100,116 102,123 109,123 103.5,127 105.5,134 100,130 94.5,134 96.5,127 91,123 98,123" fill="#ffd966"/>
+<rect x="97" y="196" width="6" height="8" fill="#6a4630"/>${dots(40,7,20,240)}`,
+Cabin:()=>`<defs><linearGradient id="gc" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6f6aa9"/><stop offset=".55" stop-color="#f0b69b"/></linearGradient></defs>
+<rect width="200" height="250" fill="url(#gc)"/>
+${pine(22,110,70,'#3f5a63')}${pine(56,126,52,'#46646a')}${pine(176,108,62,'#3f5a63')}${pine(150,132,46,'#46646a')}
+<ellipse cx="100" cy="190" rx="130" ry="60" fill="#f6f1f7"/>
+<rect x="116" y="124" width="48" height="32" fill="#a8693c"/><polygon points="108,126 140,100 172,126" fill="#f6f2f7"/><rect x="152" y="104" width="8" height="14" fill="#7d4a2c"/>
+<rect x="126" y="134" width="12" height="12" fill="#ffd47a"/><rect x="144" y="134" width="10" height="22" fill="#6e4126"/>
+<g fill="#fff" opacity=".75"><circle cx="156" cy="96" r="4"/><circle cx="161" cy="86" r="5"/><circle cx="168" cy="75" r="6"/></g>
+<ellipse cx="86" cy="196" rx="70" ry="24" fill="#bfd6e8"/><ellipse cx="86" cy="196" rx="70" ry="24" fill="none" stroke="#fff" stroke-width="2"/>
+<path d="M30 200Q60 188 100 196T150 192" stroke="#fff" stroke-width="1.5" fill="none" opacity=".8"/>
+<g stroke="#4a3b52" stroke-width="3" stroke-linecap="round" fill="none"><circle cx="70" cy="170" r="3.5" fill="#e9b89c" stroke="none"/><path d="M70 174l-4 14M66 188l-8 8M66 188l6 8M68 178l-8 6M70 178l9-4"/><circle cx="112" cy="178" r="3.5" fill="#e9b89c" stroke="none"/><path d="M112 182l3 13M115 195l7 6M115 195l-5 7M112 186l8-5M112 186l-8 3"/></g>
+${dots(45,21,20,240)}`,
+Window:()=>`<rect width="200" height="250" fill="#f0e2d3"/>
+<defs><linearGradient id="gw" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1f3166"/><stop offset="1" stop-color="#5a6fa6"/></linearGradient></defs>
+<path d="M45 215V105a55 55 0 0 1 110 0V215Z" fill="url(#gw)" stroke="#8a5a44" stroke-width="7"/>
+<circle cx="125" cy="80" r="11" fill="#fff6d0"/><circle cx="130" cy="76" r="10" fill="#27396f"/>
+<polygon points="45,205 80,160 100,185 130,150 155,190 155,215 45,215" fill="#f3f4fa"/>
+<rect x="88" y="172" width="22" height="22" fill="#6b4a4a" opacity=".9"/><polygon points="85,174 99,160 113,174" fill="#f3f4fa"/><rect x="95" y="180" width="6" height="7" fill="#ffd47a"/>
+<path d="M100 48V215M45 130H155" stroke="#8a5a44" stroke-width="4"/>
+<rect x="34" y="214" width="132" height="12" rx="3" fill="#a97a5a"/>
+<rect x="58" y="196" width="8" height="18" fill="#fffaf0"/><path d="M62 186q-4 6 0 9q4-3 0-9z" fill="#ffb347"/>
+<circle cx="140" cy="206" r="8" fill="#3f7d4f"/><circle cx="140" cy="206" r="4" fill="#f0e2d3"/><path d="M137 214l3-4 3 4" stroke="#c0394f" stroke-width="2.5" fill="none"/>
+<path d="M12 22Q60 48 100 30T188 22" fill="none" stroke="#4a6b55" stroke-width="2"/>
+<g><circle cx="30" cy="34" r="5" fill="#ff7b7b"/><circle cx="62" cy="40" r="5" fill="#ffd66b"/><circle cx="96" cy="33" r="5" fill="#8fd6a8"/><circle cx="132" cy="38" r="5" fill="#8fb8ff"/><circle cx="166" cy="30" r="5" fill="#ff9fd0"/></g>
+${dots(28,3,60,210).replace(/fill="#fff"/g,'fill="#fff"')}`,
+Fireworks:()=>`<defs><linearGradient id="gf" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#141943"/><stop offset="1" stop-color="#4a4a92"/></linearGradient></defs><rect width="200" height="250" fill="url(#gf)"/>${dots(30,5,10,170)}${BURST(62,86,40,'#ffd166')}${BURST(142,62,32,'#ff8fab')}${BURST(106,142,28,'#8fd3ff')}<path d="M0 250V212h18v-24h20v30h16v-44h22v38h18v-28h20v36h16v-22h26V250Z" fill="#181c47"/><g fill="#ffd47a"><rect x="24" y="200" width="4" height="4"/><rect x="62" y="190" width="4" height="4"/><rect x="104" y="204" width="4" height="4"/><rect x="146" y="196" width="4" height="4"/></g>`,
+Countdown:()=>`<defs><linearGradient id="gk2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a2f68"/><stop offset="1" stop-color="#7d74b8"/></linearGradient></defs><rect width="200" height="250" fill="url(#gk2)"/>${CONF(40,9,10,240)}<circle cx="100" cy="125" r="66" fill="#fffaf0" stroke="#d6b25e" stroke-width="7"/>${Array.from({length:12},(_,i)=>{const a=i/12*6.2832;return `<line x1="${100+Math.sin(a)*54}" y1="${125-Math.cos(a)*54}" x2="${100+Math.sin(a)*60}" y2="${125-Math.cos(a)*60}" stroke="#6b5a7a" stroke-width="${i%3?2:4}" stroke-linecap="round"/>`}).join('')}<path d="M100 125V78M100 125V86" stroke="#4a3b62" stroke-width="5" stroke-linecap="round"/><path d="M100 125V96" stroke="#c0394f" stroke-width="3" stroke-linecap="round"/><circle cx="100" cy="125" r="5" fill="#4a3b62"/><path d="M100 28l3 8 8 3-8 3-3 8-3-8-8-3 8-3z" fill="#ffd166"/>`,
+Cake:()=>`<defs><linearGradient id="gc2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fde2ea"/><stop offset="1" stop-color="#fff3df"/></linearGradient></defs><rect width="200" height="250" fill="url(#gc2)"/><path d="M0 24Q100 56 200 24" stroke="#c9a3b4" stroke-width="1.5" fill="none"/><g>${['#ff8fab','#ffd166','#8fd3ff','#a7e3b5','#c4a6f2','#ff8fab','#ffd166'].map((c,i)=>{const x=i*30+10,y=24+Math.sin(i/6*3.14)*22;return `<polygon points="${x-9},${y+2} ${x+9},${y+2} ${x},${y+22}" fill="${c}"/>`}).join('')}</g><ellipse cx="100" cy="206" rx="86" ry="14" fill="#fff" stroke="#e8d3dc" stroke-width="2"/><rect x="42" y="150" width="116" height="54" rx="6" fill="#f2b3c6"/><rect x="58" y="112" width="84" height="40" rx="6" fill="#fbd3df"/><path d="M42 156q10 12 20 0t20 0 20 0 20 0 20 0 14 4v-12H42z" fill="#fff"/><path d="M58 118q10 12 21 0t21 0 21 0 21 0v-8H58z" fill="#fff"/><g><rect x="78" y="92" width="6" height="22" fill="#8fd3ff"/><rect x="97" y="92" width="6" height="22" fill="#ffd166"/><rect x="116" y="92" width="6" height="22" fill="#a7e3b5"/></g><g fill="#ffb347"><path d="M81 80q-5 7 0 11q5-4 0-11z"/><path d="M100 80q-5 7 0 11q5-4 0-11z"/><path d="M119 80q-5 7 0 11q5-4 0-11z"/></g><g fill="#fff"><rect x="62" y="172" width="8" height="3" transform="rotate(30 66 173)"/><rect x="104" y="180" width="8" height="3" transform="rotate(-20 108 181)"/><rect x="136" y="170" width="8" height="3" transform="rotate(60 140 171)"/></g>${CONF(20,4,40,100)}`,
+Balloons:()=>`<defs><linearGradient id="gb2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#bfe3f5"/><stop offset="1" stop-color="#f8e8f1"/></linearGradient></defs><rect width="200" height="250" fill="url(#gb2)"/><g fill="#fff" opacity=".9"><ellipse cx="40" cy="200" rx="34" ry="12"/><ellipse cx="160" cy="214" rx="40" ry="13"/></g><g fill="none" stroke="#9a8a9a" stroke-width="1.2"><path d="M60 118Q90 190 100 236"/><path d="M100 98Q100 170 100 236"/><path d="M140 120Q112 190 100 236"/><path d="M34 160Q70 210 100 236"/><path d="M166 160Q130 210 100 236"/></g>${[[60,92,'#ff8fab'],[100,72,'#ffd166'],[140,94,'#8fd3ff'],[34,138,'#c4a6f2'],[166,138,'#a7e3b5']].map(([x,y,c])=>`<ellipse cx="${x}" cy="${y}" rx="23" ry="28" fill="${c}"/><ellipse cx="${x-8}" cy="${y-10}" rx="5" ry="8" fill="#fff" opacity=".45"/><polygon points="${x-4},${y+27} ${x+4},${y+27} ${x},${y+33}" fill="${c}"/>`).join('')}`,
+Hearts:()=>`<defs><radialGradient id="gh2" cx=".5" cy=".4" r=".8"><stop offset="0" stop-color="#fff0f4"/><stop offset="1" stop-color="#f7c6d4"/></radialGradient></defs><rect width="200" height="250" fill="url(#gh2)"/>${HRT(100,128,8.5,'#e0577e')}<ellipse cx="72" cy="86" rx="8" ry="14" fill="#fff" opacity=".4" transform="rotate(-30 72 86)"/>${HRT(36,60,1.6,'#f08fa9')}${HRT(166,48,2,'#f4a5ba')}${HRT(40,190,2.2,'#f08fa9')}${HRT(164,196,1.8,'#e0577e',.8)}${HRT(150,98,1.1,'#fff',.9)}${HRT(26,128,1.2,'#fff',.9)}${dots(14,3,20,230)}`,
+Rose:()=>`<rect width="200" height="250" fill="#f7e6e9"/><path d="M100 140C98 180 104 210 100 240" stroke="#4f8a5b" stroke-width="5" fill="none"/><path d="M100 190C70 180 58 160 62 150C86 154 98 170 100 190Z" fill="#5f9d69"/><path d="M102 208C130 200 144 182 140 172C116 176 104 190 102 208Z" fill="#5f9d69"/><circle cx="100" cy="100" r="48" fill="#b3243f"/><path d="M62 90Q100 50 138 90Q124 138 100 144Q76 138 62 90Z" fill="#c9304e"/><path d="M100 80a16 16 0 1 1-3 17a26 26 0 1 0 8-36" fill="none" stroke="#7a1428" stroke-width="3" stroke-linecap="round"/><path d="M70 110Q100 132 130 110" fill="none" stroke="#8a1830" stroke-width="2.5"/>${HRT(36,52,1.4,'#f08fa9')}${HRT(164,170,1.6,'#f08fa9')}${dots(12,8,20,230)}`,
+Bouquet:()=>`<rect width="200" height="250" fill="#eef3e4"/><g stroke="#5f9d69" stroke-width="3" fill="none"><path d="M100 200Q70 150 60 100"/><path d="M100 200Q100 140 100 70"/><path d="M100 200Q130 150 142 104"/><path d="M100 200Q84 170 40 140"/><path d="M100 200Q118 170 162 144"/></g><g fill="#78b583"><ellipse cx="68" cy="150" rx="8" ry="16" transform="rotate(-35 68 150)"/><ellipse cx="134" cy="150" rx="8" ry="16" transform="rotate(35 134 150)"/></g>${FLW(60,100,22,'#f6a6bd','#ffd166')}${FLW(100,68,24,'#fff','#ffb347')}${FLW(142,104,22,'#c4a6f2','#ffd166')}${FLW(40,140,16,'#ffd166','#c0394f')}${FLW(162,144,16,'#8fd3ff','#ffd166')}<polygon points="64,176 136,176 114,240 86,240" fill="#f3d9c6"/><path d="M64 176H136" stroke="#e5c0a8" stroke-width="3"/><ellipse cx="100" cy="198" rx="16" ry="7" fill="#f08fa9"/><circle cx="100" cy="198" r="5" fill="#e0577e"/>`,
+Sunrise:()=>`<defs><linearGradient id="gs2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c8b6e2"/><stop offset=".5" stop-color="#f5a8a8"/><stop offset="1" stop-color="#fbd9a6"/></linearGradient></defs><rect width="200" height="250" fill="url(#gs2)"/><g stroke="#ffe9a8" stroke-width="3" stroke-linecap="round">${Array.from({length:11},(_,i)=>{const a=Math.PI+i/10*Math.PI;return `<line x1="${100+Math.cos(a)*58}" y1="${158+Math.sin(a)*58}" x2="${100+Math.cos(a)*76}" y2="${158+Math.sin(a)*76}"/>`}).join('')}</g><circle cx="100" cy="158" r="44" fill="#ffe27a"/><path d="M0 170Q60 140 110 168T200 158V250H0Z" fill="#a7c7a3"/><path d="M0 200Q70 176 130 200T200 190V250H0Z" fill="#7aae8b"/><path d="M0 226Q60 208 120 226T200 220V250H0Z" fill="#5b8f78"/><path d="M40 70q6-6 12 0q6-6 12 0M150 52q5-5 10 0q5-5 10 0M80 40q4-4 8 0q4-4 8 0" stroke="#6a5a72" stroke-width="1.8" fill="none"/>`,
+Upload:()=>S.photo?`<rect width="200" height="250" fill="#fbf9fb"/><image href="${S.photo}" width="200" height="250" preserveAspectRatio="xMidYMid slice"/>`:`<rect width="200" height="250" fill="#f3eaf0"/>`,
+Draw:()=>S.drawing?`<image href="${S.drawing}" width="200" height="250" preserveAspectRatio="xMidYMid slice"/>`:`<rect width="200" height="250" fill="#fffaf3"/>`,
+Fireplace:()=>`<rect width="200" height="250" fill="#8b5a4a"/>
+<g stroke="#74483b" stroke-width="2"><path d="M0 40H200M0 80H200M0 120H200M0 160H200M0 200H200M0 240H200"/><path d="M30 0V40M90 0V40M150 0V40M60 40V80M120 40V80M180 40V80M30 80V120M90 80V120M150 80V120M60 120V160M120 120V160M180 120V160M30 160V200M90 160V200M150 160V200M60 200V240M120 200V240M180 200V240"/></g>
+<rect x="8" y="78" width="184" height="16" rx="3" fill="#f3ebe0"/>
+<path d="M22 20Q60 46 100 24T178 20" fill="none" stroke="#3f7d4f" stroke-width="5"/>
+<g fill="#d94a4a"><circle cx="40" cy="38" r="3.5"/><circle cx="76" cy="40" r="3.5"/><circle cx="120" cy="36" r="3.5"/><circle cx="156" cy="32" r="3.5"/></g>
+<path d="M40 94v26h16v-8h-8V94z" fill="#d94a4a"/><path d="M92 94v26h16v-8h-8V94z" fill="#3f7d4f"/><path d="M144 94v26h16v-8h-8V94z" fill="#d94a4a"/>
+<rect x="30" y="94" width="26" height="6" fill="#fff" opacity=".0"/>
+<path d="M44 250V150a56 56 0 0 1 112 0V250Z" fill="#2c1b19"/>
+<path d="M60 242q-10-30 6-52q4 16 14 18q-6-26 14-50q6 20 22 34q8-10 4-24q22 22 14 74z" fill="#ff8a3c"/>
+<path d="M80 242q-8-20 4-36q4 10 10 10q-2-16 8-28q4 14 14 22q6 14-2 32z" fill="#ffd25a"/>
+<rect x="58" y="236" width="86" height="10" rx="5" fill="#5a3a2a"/>
+<path d="M20 250V160H44V250M156 250V160H180V250" fill="#a2705c"/>`
+};
+let PIC_NAMES=[],UP=0,DR=0,pkind='snow';
+
+/* ---------- state ---------- */
+const OCCS={
+ Christmas:{label:'Christmas',title:'Happy Holidays',theme:0,badge:'Merry & Bright',kind:'snow',greet:'Dear Friends',letter:"Wishing you a cozy, candle-lit season, hot cocoa in both hands, and a year ahead as kind as you've been to me.",pics:['Village','Cabin','Window','Fireplace']},
+ NewYear:{label:'New Year',title:'Happy New Year',theme:3,badge:'Cheers!',kind:'confetti',greet:'Dear Friends',letter:"Here's to fresh pages, brave plans and more time with the people who make life bright. Wishing you a wonderful new year!",pics:['Fireworks','Countdown']},
+ Birthday:{label:'Birthday',title:'Happy Birthday',theme:2,badge:'Make a wish',kind:'confetti',greet:'Dear You',letter:"Another trip around the sun, and you make every one brighter. I hope today is full of cake, laughter and everything you love.",pics:['Cake','Balloons']},
+ Valentine:{label:"Valentine's",title:"Happy Valentine's",theme:4,badge:'With love',kind:'hearts',greet:'My Valentine',letter:"Every day with you feels a little like a holiday. Thank you for being my favourite person.",pics:['Hearts','Rose']},
+ Thanks:{label:'Thank You',title:'Thank You',theme:1,badge:'With thanks',kind:'petals',greet:'Dear Friend',letter:"I'm so grateful for your kindness, and for every small thing you do that makes a big difference. Thank you, truly.",pics:['Bouquet','Sunrise']},
+ Custom:{label:'Custom',title:'Hello',theme:0,badge:'Thinking of you',kind:'petals',greet:'Dear You',letter:"Just a little note to say you're on my mind. I hope your day is bright.",pics:['Sunrise','Bouquet','Hearts']}
+};
+const DEF={occ:'Christmas',title:OCCS.Christmas.title,theme:0,pat:0,pic:0,shape:0,edge:1,greet:OCCS.Christmas.greet,letter:OCCS.Christmas.letter,signed:'With love, Mia'};
+let S=Object.assign({},DEF);
+
+/* ---------- shapes ---------- */
+const SHAPES={
+ Oval:()=>({c:[100,125],pts:Array.from({length:120},(_,i)=>{const a=i/120*6.2832;return[100+90*Math.cos(a),125+114*Math.sin(a)]})}),
+ Circle:()=>({c:[100,125],pts:Array.from({length:120},(_,i)=>{const a=i/120*6.2832;return[100+93*Math.cos(a),125+93*Math.sin(a)]})}),
+ Arch:()=>{const p=[];for(let i=0;i<=60;i++){const a=Math.PI+i/60*Math.PI;p.push([100+88*Math.cos(a),104+88*Math.sin(a)])}
+   for(let y=104;y<=232;y+=8)p.push([188,y]);for(let x=188;x>=12;x-=8)p.push([x,238]);for(let y=232;y>=104;y-=8)p.push([12,y]);return{c:[100,150],pts:p}},
+ Heart:()=>({c:[100,122],pts:Array.from({length:160},(_,i)=>{const t=i/160*6.2832,x=16*Math.pow(Math.sin(t),3),y=13*Math.cos(t)-5*Math.cos(2*t)-2*Math.cos(3*t)-Math.cos(4*t);return[100+x*5.6,112-y*5.6]})}),
+ Frame:()=>({c:[100,125],pts:Array.from({length:160},(_,i)=>{const a=i/160*6.2832,c=Math.cos(a),s=Math.sin(a);return[100+88*Math.sign(c)*Math.pow(Math.abs(c),.5),125+110*Math.sign(s)*Math.pow(Math.abs(s),.5)]})})
+};
+const SHAPE_NAMES=Object.keys(SHAPES);
+const scl=(sh,k)=>sh.pts.map(p=>[sh.c[0]+(p[0]-sh.c[0])*k,sh.c[1]+(p[1]-sh.c[1])*k]);
+const pth=pts=>'M'+pts.map(p=>p[0].toFixed(1)+' '+p[1].toFixed(1)).join('L')+'Z';
+function resample(pts,sp){const n=pts.length,L=[0];for(let i=1;i<=n;i++){const a=pts[i-1],b=pts[i%n];L[i]=L[i-1]+Math.hypot(b[0]-a[0],b[1]-a[1])}
+  const tot=L[n],cnt=Math.round(tot/sp),o=[];let j=0;for(let k=0;k<cnt;k++){const d=k/cnt*tot;while(L[j+1]<d)j++;const f=(d-L[j])/((L[j+1]-L[j])||1),a=pts[j],b=pts[(j+1)%n];o.push([a[0]+(b[0]-a[0])*f,a[1]+(b[1]-a[1])*f])}return o}
+
+const EDGES=['Scalloped','Double line','Smooth','Dotted','Gold','None'];
+/* ---------- build option buttons ---------- */
+function mk(id,items,key,render,cls=''){
+  const box=$(id);box.innerHTML='';
+  items.forEach((it,i)=>{
+    const b=document.createElement('button');b.className='opt '+cls;b.type='button';
+    b.innerHTML=`<span class="sw"></span><span>${it.label}</span>`;
+    render(b.firstChild,it,i);
+    b.onclick=()=>{S[key]=i;apply()};
+    b.dataset.i=i;box.appendChild(b);
+  });
+}
+mk('colors',THEMES.map(t=>({label:t.n.replace(' & ',' &\n')})),'theme',(sw,_,i)=>{const t=THEMES[i];sw.style.background=`linear-gradient(135deg,${t.b1} 0 33%,${t.s} 33% 66%,${t.a} 66%)`});
+mk('patterns',Object.keys(PATS).map(n=>({label:n})),'pat',(sw,it,i)=>{sw.style.backgroundImage=uri(PATS[it.label]('#c27a96'));sw.style.backgroundSize='auto 60%';sw.style.backgroundRepeat='repeat';sw.style.backgroundPosition='center'});
+mk('shapes',SHAPE_NAMES.map(n=>({label:n})),'shape',(sw,it)=>{sw.innerHTML=`<svg viewBox="0 0 200 250"><path d="${pth(scl(SHAPES[it.label](),.9))}" fill="#e9b3c6" stroke="#cf8aa6" stroke-width="8"/></svg>`},'sq');
+mk('edges',EDGES.map(n=>({label:n})),'edge',(sw,it,i)=>{const sh=SHAPES.Oval(),e=edgeArt(it.label,sh);sw.innerHTML=`<svg viewBox="0 0 200 250" style="--accent:#cf6f9c;--scallop:#f5c3d3"><defs><clipPath id="ec${i}"><path d="${pth(scl(sh,e.k))}"/></clipPath></defs><g clip-path="url(#ec${i})"><rect width="200" height="250" fill="#c9c4e0"/></g>${e.art}</svg>`},'sq');
+
+/* ---------- oval cover art ---------- */
+function edgeArt(name,sh){
+  const P=k=>pth(scl(sh,k)),C=(k,sp,r)=>resample(scl(sh,k),sp).map(p=>`<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="${r}"/>`).join('');
+  switch(name){
+   case'Scalloped':return{k:.86,art:`<g fill="var(--scallop)">${C(.97,19,13)}<path d="${P(.97)}"/></g><path d="${P(.91)}" fill="#fff" opacity=".55"/>`};
+   case'Double line':return{k:.9,art:`<path d="${P(.99)}" fill="none" stroke="var(--accent)" stroke-width="2.4"/><path d="${P(.94)}" fill="none" stroke="var(--accent)" stroke-width="1" opacity=".8"/>`};
+   case'Smooth':return{k:.9,art:`<path d="${P(.99)}" fill="var(--scallop)"/><path d="${P(.93)}" fill="#fff" opacity=".7"/>`};
+   case'Dotted':return{k:.9,art:`<g fill="var(--accent)">${C(.97,10,3)}</g>`};
+   case'Gold':return{k:.92,art:`<path d="${P(.99)}" fill="none" stroke="#c9a45a" stroke-width="6"/><path d="${P(.99)}" fill="none" stroke="#f3de9e" stroke-width="1.6"/>`};
+   default:return{k:1,art:`<path d="${P(1)}" fill="none" stroke="#000" stroke-opacity=".08" stroke-width="3"/>`};
+  }
+}
+function drawOval(){
+  const sh=SHAPES[SHAPE_NAMES[S.shape]](),e=edgeArt(EDGES[S.edge],sh),scene=SCENES[PIC_NAMES[S.pic]]();
+  $('oval').innerHTML=`<defs><clipPath id="oc"><path d="${pth(scl(sh,e.k))}"/></clipPath></defs>
+  <g clip-path="url(#oc)">${scene}</g>${e.art}`;
+}
+function dotsInit(){const d=$('dots');d.innerHTML='';[[18,64],[255,92],[40,200],[262,250],[24,318],[250,360],[150,395]].forEach(([x,y])=>{const i=document.createElement('i');i.style.left=x+'px';i.style.top=y+'px';d.appendChild(i)})}
+
+function renderTitle(){
+  const w=S.title.trim().split(/\s+/).filter(Boolean);let l1=w.join(' '),l2='';
+  if(w.length>1){let best=1,bd=1e9;for(let i=1;i<w.length;i++){const d=Math.abs(w.slice(0,i).join(' ').length-w.slice(i).join(' ').length);if(d<bd){bd=d;best=i}}l1=w.slice(0,best).join(' ');l2=w.slice(best).join(' ')}
+  const h1=document.querySelector('.front h1');h1.innerHTML='';
+  [l1,l2].filter(Boolean).forEach(t=>{const s=document.createElement('span');s.textContent=t;h1.appendChild(s)});
+  h1.style.fontSize=Math.max(30,Math.min(l2?54:68,250/(Math.max(l1.length,l2.length,1)*.42)))+'px';
+}
+function apply(){
+  const t=THEMES[S.theme],r=document.documentElement.style;
+  r.setProperty('--accent',t.a);r.setProperty('--scallop',t.s);r.setProperty('--bg1',t.b1);r.setProperty('--bg2',t.b2);
+  const pk=Object.keys(PATS)[S.pat],pimg=uri(PATS[pk](t.s));
+  ['bandT','bandB'].forEach(id=>{const e=$(id);e.style.backgroundImage=pimg;e.style.backgroundRepeat='repeat-x'});
+  $('tile').style.backgroundImage=pimg;
+  $('tile').style.backgroundSize=pk==='Wavy'?'60px auto':'auto';
+  $('oGreet').textContent=S.greet;$('oLetter').textContent=S.letter;$('oSigned').textContent=S.signed;
+  document.querySelectorAll('.opts').forEach(b=>{const key={colors:'theme',patterns:'pat',pics:'pic',shapes:'shape',edges:'edge'}[b.id];[...b.children].forEach(o=>o.setAttribute('aria-pressed',+o.dataset.i===S[key]))});
+  $('iGreet').value!==S.greet&&($('iGreet').value=S.greet);
+  $('cG').textContent=S.greet.length+'/22';$('cL').textContent=S.letter.length+'/320';
+  const O=OCCS[S.occ];pkind=O.kind;$('badge').textContent=O.badge;r.setProperty('--dot',S.occ==='Christmas'?'#3f7d4f':t.a);
+  [...occBox.children].forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===S.occ));
+  $('iTitle').value!==S.title&&($('iTitle').value=S.title);$('cT').textContent=S.title.length+'/26';
+  renderTitle();
+  drawOval();
+  if(typeof refreshCustomThumbs==='function'&&typeof UP!=='undefined')refreshCustomThumbs();
+}
+$('iTitle').oninput=e=>{S.title=e.target.value;apply()};
+$('iGreet').oninput=e=>{S.greet=e.target.value;apply()};
+$('iLetter').oninput=e=>{S.letter=e.target.value;apply()};
+$('iSigned').oninput=e=>{S.signed=e.target.value;apply()};
+$('bReset').onclick=()=>{S=Object.assign({},DEF);buildPics();$('iLetter').value=S.letter;$('iSigned').value=S.signed;$('iGreet').value=S.greet;$('copybox').classList.remove('show');apply();setOpen(false)};
+
+/* ---------- open / close / preview ---------- */
+const book=$('book');let isOpen=false;
+function setOpen(v){isOpen=v;book.classList.toggle('open',v);$('hint').textContent=v?'':'click the card to open';const b=$('bClose'),t=v?'Close the card':'Open the card';b.classList.toggle('closed',!v);b.setAttribute('aria-label',t);b.title=t}
+book.onclick=()=>setOpen(!isOpen);
+book.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();setOpen(!isOpen)}};
+$('bClose').onclick=()=>setOpen(!isOpen);
+
+/* ---------- copy ---------- */
+function toast(m){const t=$('toast');t.textContent=m;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2200)}
+$('bCopy').onclick=async()=>{
+  const txt=`${S.greet}\n\n${S.letter}\n\n${S.signed}\n\n— ${S.title} —`;
+  try{await navigator.clipboard.writeText(txt);toast('message copied ✦')}
+  catch(e){const a=$('copyArea');a.value=txt;$('copybox').classList.add('show');a.focus();a.select();toast('select & copy the text below')}
+};
+
+/* ---------- fit to stage ---------- */
+function fit(){
+  const st=$('stage'),w=st.clientWidth,h=st.clientHeight;
+  const k=Math.min(1.15,w/640,(h-30)/520);
+  $('scaler').style.transform=`scale(${k})`;
+}
+addEventListener('resize',fit);
+
+/* ---------- snow ---------- */
+const cv=$('snow'),cx=cv.getContext('2d');let W,H,flakes=[];
+function rs(){W=cv.width=innerWidth;H=cv.height=innerHeight;flakes=Array.from({length:Math.min(110,W/9)},()=>({x:Math.random()*W,y:Math.random()*H,r:1+Math.random()*2.6,v:.4+Math.random()*1.0,d:Math.random()*6.28,c:Math.floor(Math.random()*5)}))}
+addEventListener('resize',rs);rs();
+const reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const CC=['#ff8fab','#ffd166','#8fd3ff','#a7e3b5','#c4a6f2'];
+function tick(){cx.clearRect(0,0,W,H);
+  for(const f of flakes){f.y+=f.v;f.d+=.01;f.x+=Math.sin(f.d)*.5;if(f.y>H+10){f.y=-10;f.x=Math.random()*W}
+    if(pkind==='snow'){cx.fillStyle='rgba(255,255,255,.9)';cx.beginPath();cx.arc(f.x,f.y,f.r,0,6.283);cx.fill()}
+    else if(pkind==='confetti'){cx.save();cx.translate(f.x,f.y);cx.rotate(f.d*4);cx.fillStyle=CC[f.c];cx.fillRect(-f.r*1.3,-f.r*.6,f.r*2.6,f.r*1.2);cx.restore()}
+    else if(pkind==='hearts'){cx.fillStyle=f.c%2?'rgba(224,87,126,.55)':'rgba(244,165,186,.75)';cx.font=(f.r*5+6)+'px sans-serif';cx.fillText('♥',f.x,f.y)}
+    else{cx.save();cx.translate(f.x,f.y);cx.rotate(f.d*2);cx.fillStyle=f.c%2?'rgba(246,166,189,.7)':'rgba(255,255,255,.85)';cx.beginPath();cx.ellipse(0,0,f.r*1.6,f.r*.9,0,0,6.283);cx.fill();cx.restore()}}
+  if(!reduce)requestAnimationFrame(tick)}
+tick();
+
+
+/* ---------- custom pictures: upload & draw ---------- */
+function setThumb(i,src,sym,label){const b=$('pics').children[i];if(!b)return;b.lastChild.textContent=label;
+  b.firstChild.innerHTML=src?`<img class="thumbimg" alt="" src="${src}">`:`<span class="plus">${sym}</span>`}
+function refreshCustomThumbs(){setThumb(UP,S.photo,'＋','Photo');setThumb(DR,S.drawing,'✎','Draw')}
+function buildPics(){
+  PIC_NAMES=OCCS[S.occ].pics.concat('Upload','Draw');UP=PIC_NAMES.length-2;DR=UP+1;
+  mk('pics',PIC_NAMES.map(n=>({label:n})),'pic',(sw,it)=>{sw.innerHTML=`<svg viewBox="0 0 200 250" preserveAspectRatio="xMidYMid slice">${SCENES[it.label]().replace(/id="g(\w+)"/g,'id="t$1"').replace(/url\(#g(\w+)\)/g,'url(#t$1)')}</svg>`},'sq');
+  const pb=$('pics').children;
+  pb[UP].onclick=()=>{if(S.photo&&S.pic!==UP){S.pic=UP;apply()}else if(photoImg)openPhoto(false);else $('fileIn').click()};
+  pb[DR].onclick=()=>{if(S.drawing&&S.pic!==DR){S.pic=DR;apply()}else openDraw()};
+}
+/* occasions */
+const occBox=$('occs');
+Object.keys(OCCS).forEach(k=>{const b=document.createElement('button');b.className='pill';b.type='button';b.textContent=OCCS[k].label;b.dataset.k=k;b.onclick=()=>setOcc(k);occBox.appendChild(b)});
+function setOcc(n){
+  if(n===S.occ)return;const o=OCCS[S.occ],w=OCCS[n],custom=S.pic>=PIC_NAMES.length-2?S.pic-(PIC_NAMES.length-2):-1;
+  if(S.greet===o.greet)S.greet=w.greet;if(S.letter===o.letter)S.letter=w.letter;if(S.title===o.title)S.title=w.title;
+  S.occ=n;S.theme=w.theme;buildPics();S.pic=custom>=0?UP+custom:0;
+  $('iLetter').value=S.letter;$('iGreet').value=S.greet;apply();
+}
+let photoImg=null,pv={z:1,x:160,y:200,min:1,cover:1,contain:1};
+const ppad=$('ppad'),pcx=ppad.getContext('2d'),ZMAX=3;
+$('fileIn').onchange=e=>{
+  const f=e.target.files[0];e.target.value='';if(!f)return;
+  const url=URL.createObjectURL(f),im=new Image();
+  im.onload=()=>{const k=Math.min(1,1400/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);
+    const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(url);
+    const small=new Image();small.onload=()=>{photoImg=small;openPhoto(true)};small.src=c.toDataURL('image/jpeg',.9)};
+  im.onerror=()=>toast("couldn't read that image");
+  im.src=url;
+};
+function pScale(){return pv.cover*pv.z}
+function pDraw(c,k){c.fillStyle='#fff';c.fillRect(0,0,320*k,400*k);const s=pScale()*k,w=photoImg.width*s,hh=photoImg.height*s;c.drawImage(photoImg,pv.x*k-w/2,pv.y*k-hh/2,w,hh)}
+function pRender(){pDraw(pcx,1);$('zoom').value=pv.min>=ZMAX?0:Math.round((pv.z-pv.min)/(ZMAX-pv.min)*100)}
+function pClamp(){pv.z=Math.max(pv.min,Math.min(ZMAX,pv.z));pv.x=Math.max(0,Math.min(320,pv.x));pv.y=Math.max(0,Math.min(400,pv.y))}
+function openPhoto(fresh){
+  const iw=photoImg.width,ih=photoImg.height;pv.cover=Math.max(320/iw,400/ih);pv.contain=Math.min(320/iw,400/ih);pv.min=Math.min(1,pv.contain/pv.cover);
+  if(fresh){pv.z=pv.min;pv.x=160;pv.y=200}   /* start with the whole photo visible, nothing cropped */
+  pClamp();pRender();$('photoModal').classList.add('show');
+}
+$('pFit').onclick=()=>{pv.z=pv.min;pv.x=160;pv.y=200;pRender()};
+$('pFill').onclick=()=>{pv.z=1;pv.x=160;pv.y=200;pClamp();pRender()};
+$('pNew').onclick=()=>$('fileIn').click();
+$('zoom').oninput=e=>{const old=pScale();pv.z=pv.min+(ZMAX-pv.min)*e.target.value/100;pClamp();pRender()};
+const ptrs=new Map();let pd0=0,pz0=1;
+const ppt=e=>{const r=ppad.getBoundingClientRect();return[(e.clientX-r.left)*320/r.width,(e.clientY-r.top)*400/r.height]};
+ppad.onpointerdown=e=>{e.preventDefault();ppad.setPointerCapture(e.pointerId);ptrs.set(e.pointerId,ppt(e));if(ptrs.size===2){const[a,b]=[...ptrs.values()];pd0=Math.hypot(a[0]-b[0],a[1]-b[1]);pz0=pv.z}};
+ppad.onpointermove=e=>{if(!ptrs.has(e.pointerId))return;const n=ppt(e),o=ptrs.get(e.pointerId);
+  if(ptrs.size===1){pv.x+=n[0]-o[0];pv.y+=n[1]-o[1]}
+  ptrs.set(e.pointerId,n);
+  if(ptrs.size===2){const[a,b]=[...ptrs.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]);if(pd0)pv.z=pz0*d/pd0}
+  pClamp();pRender()};
+ppad.onpointerup=ppad.onpointercancel=e=>{ptrs.delete(e.pointerId)};
+ppad.onwheel=e=>{e.preventDefault();pv.z*=e.deltaY<0?1.06:1/1.06;pClamp();pRender()};
+$('pCancel').onclick=()=>$('photoModal').classList.remove('show');
+$('photoModal').onclick=e=>{if(e.target.id==='photoModal')$('photoModal').classList.remove('show')};
+$('pUse').onclick=()=>{const c=document.createElement('canvas');c.width=640;c.height=800;pDraw(c.getContext('2d'),2);
+  S.photo=c.toDataURL('image/jpeg',.88);S.pic=UP;$('photoModal').classList.remove('show');apply();toast('photo added ✦')};
+const pad=$('pad'),pc=pad.getContext('2d'),PAPER='#fffaf3';
+const COLS=['#6b3a52','#cf6f9c','#c0394f','#e8913a','#f2c94c','#3f7d4f','#4a7fc0','#8f6bc4','#ffffff'];
+let pcol=COLS[0],psz=6,erase=false,hist=[],drawing=false,last=null;
+COLS.forEach((c,i)=>{const b=document.createElement('button');b.className='dot';b.style.background=c;b.setAttribute('aria-label','color '+c);b.setAttribute('aria-pressed',i===0);
+  b.onclick=()=>{pcol=c;erase=false;$('dEraser').setAttribute('aria-pressed',false);syncTools()};$('colorTools').appendChild(b)});
+[3,6,12,22].forEach((s,i)=>{const b=document.createElement('button');b.className='sz';b.innerHTML=`<i style="width:${Math.min(s,20)}px;height:${Math.min(s,20)}px"></i>`;b.setAttribute('aria-label','brush '+s);b.dataset.s=s;
+  b.onclick=()=>{psz=s;syncTools()};$('sizeTools').appendChild(b)});
+function syncTools(){[...$('colorTools').children].forEach((b,i)=>b.setAttribute('aria-pressed',!erase&&COLS[i]===pcol));
+  [...$('sizeTools').children].forEach(b=>b.setAttribute('aria-pressed',+b.dataset.s===psz));$('dEraser').classList.toggle('hot',erase)}
+function snap(){hist.push(pc.getImageData(0,0,320,400));if(hist.length>25)hist.shift()}
+function blank(){pc.fillStyle=PAPER;pc.fillRect(0,0,320,400)}
+function openDraw(){hist=[];blank();
+  if(S.drawing){const im=new Image();im.onload=()=>pc.drawImage(im,0,0,320,400);im.src=S.drawing}
+  syncTools();$('drawModal').classList.add('show')}
+const pt=e=>{const r=pad.getBoundingClientRect();return[(e.clientX-r.left)*320/r.width,(e.clientY-r.top)*400/r.height]};
+pad.onpointerdown=e=>{e.preventDefault();pad.setPointerCapture(e.pointerId);snap();drawing=true;last=pt(e);stroke(last,last)};
+pad.onpointermove=e=>{if(!drawing)return;const p=pt(e);stroke(last,p);last=p};
+pad.onpointerup=pad.onpointercancel=()=>{drawing=false};
+function stroke(a,b){pc.strokeStyle=erase?PAPER:pcol;pc.fillStyle=pc.strokeStyle;pc.lineWidth=erase?psz*2.5:psz;pc.lineCap=pc.lineJoin='round';
+  pc.beginPath();pc.moveTo(a[0],a[1]);pc.lineTo(b[0]+.01,b[1]);pc.stroke()}
+$('dUndo').onclick=()=>{const s=hist.pop();s&&pc.putImageData(s,0,0)};
+$('dClear').onclick=()=>{snap();blank()};
+$('dEraser').onclick=()=>{erase=!erase;syncTools()};
+$('dCancel').onclick=()=>$('drawModal').classList.remove('show');
+$('dUse').onclick=()=>{S.drawing=pad.toDataURL('image/png');S.pic=DR;$('drawModal').classList.remove('show');apply();toast('drawing added ✦')};
+$('drawModal').onclick=e=>{if(e.target.id==='drawModal')$('drawModal').classList.remove('show')};
+
+/* ---------- download card as image ---------- */
+const loadImg=src=>new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src=src});
+function wrapText(c,t,maxW){const out=[];t.split('\n').forEach(par=>{let line='';par.split(/(\s+)/).forEach(w=>{const test=line+w;if(c.measureText(test).width>maxW&&line.trim()){out.push(line.trimEnd());line=w.trimStart()}else line=test});out.push(line.trimEnd())});return out}
+function rr(c,x,y,w,h,r){c.beginPath();c.roundRect?c.roundRect(x,y,w,h,r):c.rect(x,y,w,h)}
+async function renderCard(){
+  await Promise.all(['54px "Pinyon Script"','21px Gaegu','italic 15px "Cormorant Garamond"'].map(f=>document.fonts.load(f)));
+  const K=2,PW=300,PH=420,PAD=36,GAP=0,W=(PAD*2+PW*3+30),H=PH+PAD*2;
+  const cv=document.createElement('canvas');cv.width=W*K;cv.height=H*K;const c=cv.getContext('2d');c.scale(K,K);
+  const cs=getComputedStyle(document.documentElement),acc=cs.getPropertyValue('--accent').trim(),sca=cs.getPropertyValue('--scallop').trim(),b1=cs.getPropertyValue('--bg1').trim(),b2=cs.getPropertyValue('--bg2').trim();
+  const g=c.createLinearGradient(0,0,0,H);g.addColorStop(0,b1);g.addColorStop(1,b2);c.fillStyle=g;c.fillRect(0,0,W,H);
+  const x0=PAD,x1=PAD+PW+15,x2=PAD+PW*2+15;  // cover | inner-left | inner-right (the two inner pages touch)
+  const page=(x,col)=>{c.save();c.shadowColor='rgba(60,80,110,.25)';c.shadowBlur=22;c.shadowOffsetY=8;c.fillStyle=col;rr(c,x,PAD,PW,PH,8);c.fill();c.restore()};
+  page(x0,'#fbf9fb');page(x1,'#fffdfa');page(x2,'#fffdfa');
+  const t=THEMES[S.theme],pk=Object.keys(PATS)[S.pat];
+  const patImg=await loadImg('data:image/svg+xml,'+encodeURIComponent(PATS[pk](t.s)));
+  const pat=c.createPattern(patImg,'repeat');
+  /* cover */
+  c.save();c.textAlign='center';c.fillStyle=acc;
+  c.font='italic 15px "Cormorant Garamond"';c.fillText('greeting cards',x0+PW/2,PAD+26);
+  const spans=[...document.querySelectorAll('.front h1 span')],fs=parseFloat(document.querySelector('.front h1').style.fontSize)||54;
+  c.font=`${fs}px "Pinyon Script"`;
+  spans.forEach((s,i)=>c.fillText(s.textContent,x0+PW/2+(i?17:0),PAD+36+fs*.82*(i+1)+i*2));
+  c.restore();
+  const ov=$('oval').cloneNode(true);ov.setAttribute('xmlns','http://www.w3.org/2000/svg');ov.setAttribute('width',220);ov.setAttribute('height',275);
+  const svg=ov.outerHTML.replace(/var\(--scallop\)/g,sca).replace(/var\(--accent\)/g,acc);
+  const ovImg=await loadImg(URL.createObjectURL(new Blob([svg],{type:'image/svg+xml'})));
+  c.drawImage(ovImg,x0+40,PAD+PH-8-275,220,275);
+  /* inner left */
+  c.save();rr(c,x1+14,PAD+14,PW-28,PH-28,6);c.clip();c.globalAlpha=.7;c.fillStyle=pat;c.save();c.translate(x1,PAD);c.fillRect(0,0,PW,PH);c.restore();c.restore();
+  c.save();c.fillStyle=sca;c.beginPath();c.arc(x1+PW/2,PAD+PH/2,81,0,6.2832);c.fill();c.fillStyle='#fffdfa';c.beginPath();c.arc(x1+PW/2,PAD+PH/2,75,0,6.2832);c.fill();
+  c.fillStyle=acc;c.textAlign='center';c.font='30px "Pinyon Script"';
+  const bl=wrapText(c,OCCS[S.occ].badge,110);bl.forEach((l,i)=>c.fillText(l,x1+PW/2,PAD+PH/2+9-(bl.length-1)*15+i*30));c.restore();
+  /* inner right */
+  c.save();rr(c,x2,PAD,PW,PH,8);c.clip();
+  c.globalAlpha=.55;c.fillStyle=pat;c.save();c.translate(x2,PAD);c.fillRect(0,0,PW,16);c.restore();c.save();c.translate(x2,PAD+PH-16);c.fillRect(0,0,PW,16);c.restore();c.globalAlpha=1;
+  const dc=S.occ==='Christmas'?'#3f7d4f':acc;[[18,64],[255,92],[40,200],[262,250],[24,318],[250,360],[150,395]].forEach(([x,y])=>{c.fillStyle=dc;c.beginPath();c.arc(x2+x+3.5,PAD+y+3.5,3.5,0,6.2832);c.fill()});
+  c.fillStyle=acc;c.font='38px "Pinyon Script"';c.fillText(S.greet,x2+28,PAD+30+36);
+  c.fillStyle='#6b3a52';c.font='21px Gaegu';const maxW=PW-56;let y=PAD+30+36+22;
+  wrapText(c,S.letter,maxW).slice(0,11).forEach(l=>{c.fillText(l,x2+28,y);y+=25.6});
+  c.fillStyle=acc;c.font='30px "Pinyon Script"';c.textAlign='right';c.fillText(S.signed,x2+PW-28,PAD+PH-30);
+  c.restore();
+  return new Promise((res,rej)=>cv.toBlob(b=>b?res(b):rej(new Error('render failed')),'image/png'));
+}
+let dlApi=null;
+if(window.claude&&claude.use)claude.use('downloads').then(d=>{if(d){dlApi=d;$('bDl').hidden=false}}).catch(()=>{});
+$('bDl').onclick=async()=>{
+  try{const blob=await renderCard();await dlApi.save({filename:(S.title||'card').replace(/[^\w]+/g,'-').toLowerCase()+'-card.png',data:blob});toast('card saved ✦')}
+  catch(e){toast("couldn't save the card")}
+};
+
+dotsInit();buildPics();setOpen(false);apply();refreshCustomThumbs();fit();
+</script>
+</body>
+</html>
