@@ -370,7 +370,7 @@ function renderTitle(){
   if(w.length>1){let best=1,bd=1e9;for(let i=1;i<w.length;i++){const d=Math.abs(w.slice(0,i).join(' ').length-w.slice(i).join(' ').length);if(d<bd){bd=d;best=i}}l1=w.slice(0,best).join(' ');l2=w.slice(best).join(' ')}
   const h1=document.querySelector('.front h1');h1.innerHTML='';
   [l1,l2].filter(Boolean).forEach(t=>{const s=document.createElement('span');s.textContent=t;h1.appendChild(s)});
-  h1.style.fontSize=Math.max(30,Math.min(l2?54:68,250/(Math.max(l1.length,l2.length,1)*.42)))+'px';
+  h1.style.fontSize=Math.max(30,Math.min(l2?44:60,250/(Math.max(l1.length,l2.length,1)*.42)))+'px';
 }
 function apply(){
   const t=frontTheme(),r=document.documentElement.style;
@@ -579,10 +579,10 @@ async function picImage(){const n=PIC_NAMES[S.pic];if(n==='Upload'&&S.photo)retu
 async function paintClassic(c,acc,sca){
   const PW=300,PH=420;c.fillStyle='#fbf9fb';c.fillRect(0,0,PW,PH);
   const fs=parseFloat(document.querySelector('.front h1').style.fontSize)||54;c.fillStyle=acc;c.textAlign='center';c.font=`${fs}px "Great Vibes"`;
-  titleLines().forEach((t,i)=>c.fillText(t,PW/2,30+fs*.92*(i+1)+i*2));
+  titleLines().forEach((t,i)=>c.fillText(t,PW/2,24+fs*.92*(i+1)+i*2));
   const ov=$('oval').cloneNode(true);
   const svg=ov.outerHTML.replace(/var\(--scallop\)/g,sca).replace(/var\(--accent\)/g,acc).replace(/var\(--ink\)/g,shade(acc,.55));
-  c.drawImage(await svgImg(svg,220,275),40,PH-8-275,220,275);
+  c.drawImage(await svgImg(svg,240,300),30,PH-6-300,240,300);
 }
 async function paintMinimal(c,acc,sca){
   const PW=300,PH=420,ink=shade(acc,.55);c.fillStyle='#faf8f4';c.fillRect(0,0,PW,PH);
