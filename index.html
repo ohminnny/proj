@@ -90,6 +90,8 @@ body.preview .stage{height:80vh}
 .vwrap{display:flex;justify-content:center}.vwrap canvas,.vwrap video{width:100%;max-width:260px;aspect-ratio:9/16;border-radius:14px;background:#000;display:block}.vbar{height:6px;border-radius:6px;background:#eadde3;margin:10px auto 0;max-width:260px;overflow:hidden}.vbar i{display:block;height:100%;width:0;background:var(--accent)}
 .front h1,.front .oval{display:none}.covercv{position:absolute;inset:0;width:100%;height:100%;display:block}
 [hidden]{display:none!important}
+.crow{display:flex;align-items:center;gap:8px;margin:6px 0}.crow span{width:80px;font-size:14px}.crow input[type=color]{width:40px;height:30px;padding:0;border:1.5px solid #cfc2c9;border-radius:8px;background:#fff;cursor:pointer}.crow input[type=text]{width:96px}.cust:empty{display:none}.cust[hidden]{display:none!important}
+#colors,#icolors{flex-wrap:wrap;row-gap:8px}#colors .opt,#icolors .opt{flex:0 0 calc(25% - 5px)}
 .chips{display:flex;flex-wrap:wrap;gap:6px}.chips .pill{padding:4px 12px}.chips .pill[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:700}
 @media(max-width:900px){.panel{flex-basis:100%;max-width:420px}.stage{height:470px;flex-basis:100%}}
 @media(prefers-reduced-motion:reduce){.book,.cover{transition-duration:.01s}}
@@ -103,13 +105,7 @@ body.preview .stage{height:80vh}
       <div class="scaler" id="scaler">
         <div class="book" id="book" tabindex="0" role="button" aria-label="Christmas card. Press to open or close">
           <div class="page right">
-            <div class="inner">
-              <div class="band t" id="bandT"></div><div class="band b" id="bandB"></div>
-              <div class="dots" id="dots"></div>
-              <div class="greet" id="oGreet"></div>
-              <div class="letter" id="oLetter"></div>
-              <div class="signed" id="oSigned"></div>
-            </div>
+            <canvas id="rightCv" class="covercv" width="750" height="1050"></canvas>
           </div>
           <div class="cover">
             <div class="face front">
@@ -118,7 +114,7 @@ body.preview .stage{height:80vh}
               <canvas id="coverCv" class="covercv" width="750" height="1050"></canvas>
             </div>
             <div class="face back">
-              <div class="leftpage"><div class="tile" id="tile"></div><div class="badge" id="badge">Merry &amp; Bright</div></div>
+              <canvas id="leftCv" class="covercv" width="750" height="1050"></canvas>
             </div>
           </div>
         </div>
@@ -135,17 +131,19 @@ body.preview .stage{height:80vh}
       <div class="stepbar" id="stepbar"></div>
       <div class="step" data-s="0"><label>Occasion</label><div class="chips" id="occs"></div>
       <label>Cover title <small id="cT">0/26</small></label><input type="text" id="iTitle" maxlength="26">
-      <label>Design</label><div class="chips" id="designs"></div>
-      </div><div class="step" data-s="1"><label>Picture inside</label><div class="opts" id="pics"></div>
+      </div><div class="step" data-s="1"><label>Front design</label><div class="chips" id="designs"></div>
+      <label>Picture</label><div class="opts" id="pics"></div>
       <label id="zLabel">Zodiac animal <small>for the Zodiac picture</small></label><div class="chips" id="zodiac"></div>
-      </div><div class="step" data-s="2"><label>Colors</label><div class="opts" id="colors"></div>
+      </div><div class="step" data-s="2"><label>Front colors</label><div class="opts" id="colors"></div><div class="cust" id="custF"></div>
       <label>Shape</label><div class="opts" id="shapes"></div>
       <label>Edge</label><div class="opts" id="edges"></div>
-      </div><div class="step" data-s="3"><label>Inside pattern <small>shown when the card opens</small></label><div class="opts" id="patterns"></div>
-      <label>Title <small id="cG">0/22</small></label>
+      </div><div class="step" data-s="3"><label>Inside design</label><div class="chips" id="idesigns"></div>
+      <label>Inside colors</label><div class="opts" id="icolors"></div><div class="cust" id="custI"></div>
+      <label id="pLabel">Inside pattern</label><div class="opts" id="patterns"></div>
+      </div><div class="step" data-s="4"><label>Title <small id="cG">0/22</small></label>
       <input type="text" id="iGreet" maxlength="22" value="Dear Friends">
       <label>Your message <small id="cL">0/320</small></label>
-      <textarea id="iLetter" rows="4" maxlength="320" placeholder="A wish, a memory, a thank-you for this year…">Wishing you a cozy, candle-lit season, hot cocoa in both hands, and a year ahead as kind as you've been to me.</textarea>
+      <textarea id="iLetter" rows="4" maxlength="320" placeholder="A wish, a memory, a thank-you for this year…"></textarea>
       <label>Sign off <small>up to 24</small></label>
       <input type="text" id="iSigned" maxlength="24" value="With love, Your name">
       <div class="row"><button class="pill" id="bReset">start over</button><button class="pill hot" id="bCopy">copy message</button></div>
@@ -285,8 +283,8 @@ const OCCS={
  CNY:{label:'Chinese New Year',title:'Happy Chinese New Year',theme:5,badge:'Gong Xi Fa Cai',kind:'festive',greet:'Dear Family & Friends',letter:"Wishing you a year full of good fortune, good health and happy reunions. Gong xi fa cai!",pics:['Lanterns','Zodiac','Blossom']},
  Custom:{label:'Custom',title:'Hello',theme:0,badge:'Thinking of you',kind:'petals',greet:'Dear You',letter:"Just a little note to say you're on my mind. I hope your day is bright.",pics:['Sunrise','Bouquet','Hearts']}
 };
-const DEF={occ:'Christmas',title:OCCS.Christmas.title,theme:0,pat:0,pic:0,shape:0,edge:1,design:0,zodiac:zDefault(),greet:OCCS.Christmas.greet,letter:OCCS.Christmas.letter,signed:'With love, Your name'};
-let S=Object.assign({},DEF);
+const DEF={occ:'Christmas',title:OCCS.Christmas.title,theme:0,pat:0,pic:0,shape:0,edge:1,design:0,idesign:0,itheme:-1,cust:{a:'#cf6f9c',s:'#f5c3d3',b:'#d3e6f1'},icust:{a:'#cf6f9c',s:'#f5c3d3'},zodiac:zDefault(),greet:OCCS.Christmas.greet,letter:OCCS.Christmas.letter,signed:'With love, Your name'};
+let S=JSON.parse(JSON.stringify(DEF));
 
 /* ---------- shapes ---------- */
 const SHAPES={
@@ -315,7 +313,29 @@ function mk(id,items,key,render,cls=''){
     b.dataset.i=i;box.appendChild(b);
   });
 }
-mk('colors',THEMES.map(t=>({label:t.n.replace(' & ',' &\n')})),'theme',(sw,_,i)=>{const t=THEMES[i];sw.style.background=`linear-gradient(135deg,${t.b1} 0 33%,${t.s} 33% 66%,${t.a} 66%)`});
+const CUSTOM=THEMES.length;
+function lighten(hex,f){const n=parseInt(hex.slice(1),16),m=v=>Math.round(v+(255-v)*f);return '#'+[n>>16,(n>>8)&255,n&255].map(m).map(v=>v.toString(16).padStart(2,'0')).join('')}
+function frontTheme(){return S.theme===CUSTOM?{a:S.cust.a,s:S.cust.s,b1:S.cust.b,b2:lighten(S.cust.b,.6)}:THEMES[S.theme]}
+function insideTheme(){const f=frontTheme();if(S.itheme<0)return{a:f.a,s:f.s};return S.itheme===CUSTOM?{a:S.icust.a,s:S.icust.s}:THEMES[S.itheme]}
+function buildColors(boxId,key,same){
+  const box=$(boxId);box.innerHTML='';
+  const add=(i,label,paint)=>{const b=document.createElement('button');b.className='opt';b.type='button';b.innerHTML=`<span class="sw"></span><span>${label}</span>`;paint(b.firstChild);b.dataset.i=i;b.onclick=()=>{S[key]=i;apply()};box.appendChild(b)};
+  if(same)add(-1,'Same as front',sw=>{sw.style.background='repeating-linear-gradient(45deg,#fff 0 4px,#e9e0e5 4px 8px)'});
+  THEMES.forEach((t,i)=>add(i,t.n.replace(' & ',' &\n'),sw=>sw.style.background=`linear-gradient(135deg,${t.b1} 0 33%,${t.s} 33% 66%,${t.a} 66%)`));
+  add(CUSTOM,'Your hex',sw=>{sw.style.background='conic-gradient(#e55,#ec5,#5c8,#58e,#a5e,#e55)'});
+}
+function buildCust(boxId,getObj,fields,themeKey){
+  const box=$(boxId);box.innerHTML='';
+  fields.forEach(([k,lab])=>{const row=document.createElement('div');row.className='crow';row.dataset.k=k;
+    row.innerHTML=`<span>${lab}</span><input type="color" aria-label="${lab}"><input type="text" maxlength="7" spellcheck="false" aria-label="${lab} hex code">`;
+    const [cp,tx]=row.querySelectorAll('input');const set=v=>{getObj()[k]=v;S[themeKey]=CUSTOM;apply()};
+    cp.oninput=()=>{tx.value=cp.value;set(cp.value)};
+    tx.oninput=()=>{let v=tx.value.trim();if(!v.startsWith('#'))v='#'+v;if(/^#[0-9a-f]{3}$/i.test(v))v='#'+[...v.slice(1)].map(c=>c+c).join('');if(/^#[0-9a-f]{6}$/i.test(v)){cp.value=v.toLowerCase();set(v.toLowerCase())}};
+    box.appendChild(row)})}
+function syncCust(boxId,obj,show){const box=$(boxId);box.hidden=!show;[...box.children].forEach(r=>{const[cp,tx]=r.querySelectorAll('input'),v=obj[r.dataset.k];cp.value=v;if(document.activeElement!==tx)tx.value=v})}
+buildColors('colors','theme',false);buildColors('icolors','itheme',true);
+buildCust('custF',()=>S.cust,[['a','Main'],['s','Soft tint'],['b','Backdrop']],'theme');
+buildCust('custI',()=>S.icust,[['a','Main'],['s','Soft tint']],'itheme');
 mk('patterns',Object.keys(PATS).map(n=>({label:n})),'pat',(sw,it,i)=>{sw.style.backgroundImage=uri(PATS[it.label]('#c27a96'));sw.style.backgroundSize='auto 60%';sw.style.backgroundRepeat='repeat';sw.style.backgroundPosition='center'});
 [...$('patterns').children].forEach(b=>{const f=b.onclick;b.onclick=()=>{f();setOpen(true)}});
 mk('shapes',SHAPE_NAMES.map(n=>({label:n})),'shape',(sw,it)=>{sw.innerHTML=`<svg viewBox="0 0 200 250"><path d="${pth(scl(SHAPES[it.label](),.9))}" fill="#e9b3c6" stroke="#cf8aa6" stroke-width="8"/></svg>`},'sq');
@@ -348,17 +368,12 @@ function renderTitle(){
   h1.style.fontSize=Math.max(30,Math.min(l2?54:68,250/(Math.max(l1.length,l2.length,1)*.42)))+'px';
 }
 function apply(){
-  const t=THEMES[S.theme],r=document.documentElement.style;
+  const t=frontTheme(),r=document.documentElement.style;
   r.setProperty('--accent',t.a);r.setProperty('--scallop',t.s);r.setProperty('--bg1',t.b1);r.setProperty('--bg2',t.b2);
-  const pk=Object.keys(PATS)[S.pat],pimg=uri(PATS[pk](t.s));
-  ['bandT','bandB'].forEach(id=>{const e=$(id);e.style.backgroundImage=pimg;e.style.backgroundRepeat='repeat-x'});
-  $('tile').style.backgroundImage=pimg;
-  $('tile').style.backgroundSize=pk==='Wavy'?'60px auto':'auto';
-  $('oGreet').textContent=S.greet;$('oLetter').textContent=S.letter;$('oSigned').textContent=S.signed;
-  document.querySelectorAll('.opts').forEach(b=>{const key={colors:'theme',patterns:'pat',pics:'pic',shapes:'shape',edges:'edge'}[b.id];[...b.children].forEach(o=>o.setAttribute('aria-pressed',+o.dataset.i===S[key]))});
+  document.querySelectorAll('.opts').forEach(b=>{const key={colors:'theme',icolors:'itheme',patterns:'pat',pics:'pic',shapes:'shape',edges:'edge'}[b.id];[...b.children].forEach(o=>o.setAttribute('aria-pressed',+o.dataset.i===S[key]))});
   $('iGreet').value!==S.greet&&($('iGreet').value=S.greet);
   $('cG').textContent=S.greet.length+'/22';$('cL').textContent=S.letter.length+'/320';
-  r.setProperty('--ink',shade(t.a,.55));const O=OCCS[S.occ];pkind=O.kind;$('badge').textContent=O.badge;r.setProperty('--dot',S.occ==='Christmas'?'#3f7d4f':t.a);
+  r.setProperty('--ink',shade(t.a,.55));const O=OCCS[S.occ];pkind=O.kind;
   [...occBox.children].forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===S.occ));
   $('iTitle').value!==S.title&&($('iTitle').value=S.title);$('cT').textContent=S.title.length+'/26';
   renderTitle();
@@ -366,6 +381,9 @@ function apply(){
   [...dBox.children].forEach(b=>b.setAttribute('aria-pressed',+b.dataset.i===S.design));
   {const zon=S.occ==='CNY';zBox.hidden=!zon;$('zLabel').hidden=!zon;[...zBox.children].forEach(b=>b.setAttribute('aria-pressed',+b.dataset.i===S.zodiac))}
   {const e=$('edges'),on=S.design!==2;e.hidden=!on;e.previousElementSibling.hidden=!on}
+  syncCust('custF',S.cust,S.theme===CUSTOM);syncCust('custI',S.icust,S.itheme===CUSTOM);
+  [...iBox.children].forEach(b=>b.setAttribute('aria-pressed',+b.dataset.i===S.idesign));
+  {const on=S.idesign!==1;$('patterns').hidden=!on;$('pLabel').hidden=!on}
   scheduleCover();
   if(typeof refreshCustomThumbs==='function'&&typeof UP!=='undefined')refreshCustomThumbs();
 }
@@ -373,7 +391,7 @@ $('iTitle').oninput=e=>{S.title=e.target.value;apply()};
 $('iGreet').oninput=e=>{S.greet=e.target.value;apply()};
 $('iLetter').oninput=e=>{S.letter=e.target.value;apply()};
 $('iSigned').oninput=e=>{S.signed=e.target.value;apply()};
-$('bReset').onclick=()=>{S=Object.assign({},DEF);buildPics();$('iLetter').value=S.letter;$('iSigned').value=S.signed;$('iGreet').value=S.greet;$('copybox').classList.remove('show');apply();setOpen(false)};
+$('bReset').onclick=()=>{S=JSON.parse(JSON.stringify(DEF));buildPics();$('iLetter').value=S.letter;$('iSigned').value=S.signed;$('iGreet').value=S.greet;$('copybox').classList.remove('show');apply();setOpen(false)};
 
 /* ---------- open / close / preview ---------- */
 const book=$('book');let isOpen=false;
@@ -511,25 +529,10 @@ async function renderCard(){
   const x0=PAD,x1=PAD+PW+15,x2=PAD+PW*2+15;  // cover | inner-left | inner-right (the two inner pages touch)
   const page=(x,col)=>{c.save();c.shadowColor='rgba(60,80,110,.25)';c.shadowBlur=22;c.shadowOffsetY=8;c.fillStyle=col;rr(c,x,PAD,PW,PH,8);c.fill();c.restore()};
   page(x0,'#fbf9fb');page(x1,'#fffdfa');page(x2,'#fffdfa');
-  const t=THEMES[S.theme],pk=Object.keys(PATS)[S.pat];
-  const patImg=await loadImg('data:image/svg+xml,'+encodeURIComponent(PATS[pk](t.s)));
-  const pat=c.createPattern(patImg,'repeat');
   /* cover */
   {const cvc=await coverCanvas(K);c.save();rr(c,x0,PAD,PW,PH,8);c.clip();c.drawImage(cvc,x0,PAD,PW,PH);c.restore()}
-  /* inner left */
-  c.save();rr(c,x1+14,PAD+14,PW-28,PH-28,6);c.clip();c.globalAlpha=.7;c.fillStyle=pat;c.save();c.translate(x1,PAD);c.fillRect(0,0,PW,PH);c.restore();c.restore();
-  c.save();c.fillStyle=sca;c.beginPath();c.arc(x1+PW/2,PAD+PH/2,81,0,6.2832);c.fill();c.fillStyle='#fffdfa';c.beginPath();c.arc(x1+PW/2,PAD+PH/2,75,0,6.2832);c.fill();
-  c.fillStyle=acc;c.textAlign='center';c.font='30px "Great Vibes"';
-  const bl=wrapText(c,OCCS[S.occ].badge,110);bl.forEach((l,i)=>c.fillText(l,x1+PW/2,PAD+PH/2+9-(bl.length-1)*15+i*30));c.restore();
-  /* inner right */
-  c.save();rr(c,x2,PAD,PW,PH,8);c.clip();
-  c.globalAlpha=.55;c.fillStyle=pat;c.save();c.translate(x2,PAD);c.fillRect(0,0,PW,16);c.restore();c.save();c.translate(x2,PAD+PH-16);c.fillRect(0,0,PW,16);c.restore();c.globalAlpha=1;
-  const dc=S.occ==='Christmas'?'#3f7d4f':acc;[[18,64],[255,92],[40,200],[262,250],[24,318],[250,360],[150,395]].forEach(([x,y])=>{c.fillStyle=dc;c.beginPath();c.arc(x2+x+3.5,PAD+y+3.5,3.5,0,6.2832);c.fill()});
-  c.fillStyle=acc;c.font='38px "Great Vibes"';c.textAlign='center';c.fillText(S.greet,x2+PW/2,PAD+30+36);c.textAlign='left';
-  c.fillStyle='#6b3a52';c.font='21px Gaegu';const maxW=PW-56;let y=PAD+30+36+22;
-  wrapText(c,S.letter,maxW).slice(0,11).forEach(l=>{c.fillText(l,x2+28,y);y+=25.6});
-  c.fillStyle=acc;c.font='30px "Great Vibes"';c.textAlign='right';c.fillText(S.signed,x2+PW-28,PAD+PH-30);
-  c.restore();
+  /* inside pages */
+  {const ins=await makeInside(K);c.save();rr(c,x1,PAD,PW,PH,8);c.clip();c.drawImage(ins.left,x1,PAD,PW,PH);c.restore();c.save();rr(c,x2,PAD,PW,PH,8);c.clip();c.drawImage(ins.right(1,1),x2,PAD,PW,PH);c.restore()}
   return new Promise((res,rej)=>cv.toBlob(b=>b?res(b):rej(new Error('render failed')),'image/png'));
 }
 let dlApi=null;
@@ -638,10 +641,53 @@ async function coverCanvas(K=2.5){
   if(S.design===1)await paintMinimal(c,acc,sca);else if(S.design===2)await paintWreath(c,acc,sca);else await paintClassic(c,acc,sca);
   c.restore();return cv}
 let cvTok=0,cvQ=false;
-function scheduleCover(){if(cvQ)return;cvQ=true;requestAnimationFrame(async()=>{cvQ=false;const tok=++cvTok;try{const cv=await coverCanvas(2.5);if(tok===cvTok){const t=$('coverCv'),x=t.getContext('2d');x.clearRect(0,0,t.width,t.height);x.drawImage(cv,0,0,t.width,t.height)}}catch(e){console.error(e)}})}
+function scheduleCover(){if(cvQ)return;cvQ=true;requestAnimationFrame(async()=>{cvQ=false;const tok=++cvTok;try{const cv=await coverCanvas(2.5);if(tok===cvTok){const t=$('coverCv'),x=t.getContext('2d');x.clearRect(0,0,t.width,t.height);x.drawImage(cv,0,0,t.width,t.height)}await paintInsideDom(tok)}catch(e){console.error(e)}})}
 const zBox=$('zodiac');ZOD.forEach((z,i)=>{const b=document.createElement('button');b.type='button';b.className='pill';b.textContent=z[1]+' '+z[0];b.dataset.i=i;b.onclick=()=>{S.zodiac=i;const zi=PIC_NAMES.indexOf('Zodiac');if(zi>=0)S.pic=zi;apply()};zBox.appendChild(b)});
 const dBox=$('designs');DESIGNS.forEach((n,i)=>{const b=document.createElement('button');b.type='button';b.className='pill';b.textContent=n;b.dataset.i=i;b.onclick=()=>{const was=S.design;S.design=i;const sk=PIC_NAMES.indexOf('Sketch'),custom=S.pic>=UP;
     if(i===1&&!custom)S.pic=sk;else if(was===1&&i!==1&&S.pic===sk)S.pic=0;apply()};dBox.appendChild(b)});
+
+
+/* ---------- inside page painters ---------- */
+const INSIDE=['Classic','Letter','Garden'];
+async function makeInside(K=2.5){
+  await Promise.all(['38px "Great Vibes"','21px Gaegu'].map(f=>document.fonts.load(f)));
+  const PW=300,PH=420,it=insideTheme(),acc=it.a,soft=it.s,ink=shade(acc,.6),pk=Object.keys(PATS)[S.pat],gk=GARLAND[S.occ]||'flower',bc=S.occ==='Christmas'?'#c8453f':acc,d=S.idesign;
+  const patImg=await loadImg('data:image/svg+xml,'+encodeURIComponent(PATS[pk](soft)));
+  const mkc=()=>{const c=document.createElement('canvas');c.width=PW*K;c.height=PH*K;const x=c.getContext('2d');x.scale(K,K);return[c,x]};
+  const paper=d===0?'#fffdfa':(S.occ==='CNY'?'#fbf0e0':(d===1?'#fbf8f2':'#f8f3ea'));
+  const frame=(c)=>{c.strokeStyle=acc;c.lineWidth=1.4;c.strokeRect(16,16,PW-32,PH-32);c.lineWidth=.6;c.strokeRect(22,22,PW-44,PH-44)};
+  const rule=(c,y)=>{c.strokeStyle=acc;c.lineWidth=1;c.beginPath();c.moveTo(105,y);c.lineTo(140,y);c.moveTo(160,y);c.lineTo(195,y);c.stroke();star4(c,150,y,5,acc)};
+  /* left page */
+  const [left,l]=mkc();rr(l,0,0,PW,PH,8);l.clip();l.fillStyle=paper;l.fillRect(0,0,PW,PH);
+  const badge=OCCS[S.occ].badge;
+  if(d===0){l.save();rr(l,14,14,PW-28,PH-28,6);l.clip();l.globalAlpha=.7;l.fillStyle=l.createPattern(patImg,'repeat');l.fillRect(0,0,PW,PH);l.restore();
+    l.fillStyle=soft;l.beginPath();l.arc(PW/2,PH/2,81,0,6.2832);l.fill();l.fillStyle='#fffdfa';l.beginPath();l.arc(PW/2,PH/2,75,0,6.2832);l.fill();
+    l.fillStyle=acc;l.textAlign='center';l.font='30px "Great Vibes"';const bl=wrapText(l,badge,110);bl.forEach((t,i)=>l.fillText(t,PW/2,PH/2+9-(bl.length-1)*15+i*30))}
+  else if(d===1){frame(l);l.fillStyle=acc;l.textAlign='center';l.font='36px "Great Vibes"';const bl=wrapText(l,badge,200);bl.forEach((t,i)=>l.fillText(t,PW/2,PH/2+10-(bl.length-1)*20+i*40));star4(l,PW/2,PH/2-(bl.length*20)-18,8,acc);star4(l,PW/2,PH/2+(bl.length*20)+6,8,acc)}
+  else{l.save();l.globalAlpha=.5;l.fillStyle=l.createPattern(patImg,'repeat');l.fillRect(0,0,PW,PH);l.restore();
+    const cx=PW/2,cy=PH/2;l.fillStyle=paper;l.beginPath();l.arc(cx,cy,84,0,6.2832);l.fill();l.strokeStyle=STEM[gk];l.lineWidth=2;l.beginPath();l.arc(cx,cy,88,0,6.2832);l.stroke();
+    for(let i=0;i<30;i++){const a=i/30*6.2832;deco(l,gk,cx+88*Math.cos(a),cy+88*Math.sin(a),a+Math.PI/2,i,acc,bc)}
+    l.fillStyle=acc;l.textAlign='center';l.font='30px "Great Vibes"';const bl=wrapText(l,badge,120);bl.forEach((t,i)=>l.fillText(t,cx,cy+9-(bl.length-1)*15+i*30))}
+  /* right page base (no message text) */
+  const [base,b]=mkc();rr(b,0,0,PW,PH,8);b.clip();b.fillStyle=paper;b.fillRect(0,0,PW,PH);
+  if(d===0){b.globalAlpha=.55;b.fillStyle=b.createPattern(patImg,'repeat');b.fillRect(0,0,PW,16);b.save();b.translate(0,PH-16);b.fillRect(0,0,PW,16);b.restore();b.globalAlpha=1;
+    const dc=S.occ==='Christmas'?'#3f7d4f':acc;[[18,64],[255,92],[40,200],[262,250],[24,318],[250,360],[150,395]].forEach(([x,y])=>{b.fillStyle=dc;b.beginPath();b.arc(x+3.5,y+3.5,3.5,0,6.2832);b.fill()})}
+  else if(d===1)frame(b);
+  else{branch(b,-4,-2,.62,90,gk,acc,bc);branch(b,PW+4,-2,Math.PI-.62,90,gk,acc,bc);branch(b,-4,PH+2,-.62,90,gk,acc,bc);branch(b,PW+4,PH+2,Math.PI+.62,90,gk,acc,bc)}
+  b.fillStyle=acc;b.textAlign='center';b.font='38px "Great Vibes"';b.fillText(S.greet,PW/2,d===0?66:84);
+  if(d!==0)rule(b,100);
+  b.font='21px Gaegu';const lines=wrapText(b,S.letter,d===0?PW-56:PW-76).slice(0,d===0?11:8),total=lines.join('').length||1;
+  const [pg,c4]=mkc();
+  function right(p,a){c4.setTransform(K,0,0,K,0,0);c4.clearRect(0,0,PW,PH);c4.drawImage(base,0,0,PW,PH);
+    c4.fillStyle=ink;c4.font='21px Gaegu';c4.textAlign='left';let n=Math.floor(p*total+.0001),y=d===0?88:138;
+    for(const t of lines){if(n<=0)break;const w=c4.measureText(t).width,x=d===0?28:(PW-w)/2;c4.fillText(t.slice(0,n),x,y);n-=t.length;y+=25.6}
+    if(a>0){c4.globalAlpha=a;c4.fillStyle=acc;c4.font='30px "Great Vibes"';c4.textAlign=d===0?'right':'center';c4.fillText(S.signed,d===0?PW-28:PW/2,PH-(d===0?30:d===1?46:62));c4.globalAlpha=1}
+    return pg}
+  return{left,right};
+}
+const iBox=$('idesigns');INSIDE.forEach((n,i)=>{const bt=document.createElement('button');bt.type='button';bt.className='pill';bt.textContent=n;bt.dataset.i=i;bt.onclick=()=>{S.idesign=i;apply()};iBox.appendChild(bt)});
+async function paintInsideDom(tok){const ins=await makeInside(2.5);if(tok!==cvTok)return;
+  [['leftCv',ins.left],['rightCv',ins.right(1,1)]].forEach(([id,src])=>{const t=$(id),x=t.getContext('2d');x.clearRect(0,0,t.width,t.height);x.drawImage(src,0,0,t.width,t.height)})}
 
 /* ---------- video of the card opening ---------- */
 const VW=720,VH=1280,VT=7.6;
@@ -650,25 +696,7 @@ async function makePages(){
   const K=2.5,PW=300,PH=420;
   const mkc=()=>{const c=document.createElement('canvas');c.width=PW*K;c.height=PH*K;const x=c.getContext('2d');x.scale(K,K);return[c,x]};
   const cs=getComputedStyle(document.documentElement),acc=cs.getPropertyValue('--accent').trim(),sca=cs.getPropertyValue('--scallop').trim();
-  const t=THEMES[S.theme],pk=Object.keys(PATS)[S.pat];
-  const patImg=await loadImg('data:image/svg+xml,'+encodeURIComponent(PATS[pk](t.s)));
-  const cov=await coverCanvas(K);
-  const [lft,c2]=mkc();rr(c2,0,0,PW,PH,8);c2.clip();c2.fillStyle='#fffdfa';c2.fillRect(0,0,PW,PH);
-  c2.save();rr(c2,14,14,PW-28,PH-28,6);c2.clip();c2.globalAlpha=.7;c2.fillStyle=c2.createPattern(patImg,'repeat');c2.fillRect(0,0,PW,PH);c2.restore();
-  c2.fillStyle=sca;c2.beginPath();c2.arc(PW/2,PH/2,81,0,6.2832);c2.fill();c2.fillStyle='#fffdfa';c2.beginPath();c2.arc(PW/2,PH/2,75,0,6.2832);c2.fill();
-  c2.fillStyle=acc;c2.textAlign='center';c2.font='30px "Great Vibes"';
-  const bl=wrapText(c2,OCCS[S.occ].badge,110);bl.forEach((l,i)=>c2.fillText(l,PW/2,PH/2+9-(bl.length-1)*15+i*30));
-  const [base,c3]=mkc();rr(c3,0,0,PW,PH,8);c3.clip();c3.fillStyle='#fffdfa';c3.fillRect(0,0,PW,PH);
-  c3.globalAlpha=.55;c3.fillStyle=c3.createPattern(patImg,'repeat');c3.fillRect(0,0,PW,16);c3.save();c3.translate(0,PH-16);c3.fillRect(0,0,PW,16);c3.restore();c3.globalAlpha=1;
-  const dc=S.occ==='Christmas'?'#3f7d4f':acc;[[18,64],[255,92],[40,200],[262,250],[24,318],[250,360],[150,395]].forEach(([x,y])=>{c3.fillStyle=dc;c3.beginPath();c3.arc(x+3.5,y+3.5,3.5,0,6.2832);c3.fill()});
-  c3.fillStyle=acc;c3.textAlign='center';c3.font='38px "Great Vibes"';c3.fillText(S.greet,PW/2,66);c3.textAlign='left';
-  c3.font='21px Gaegu';const lines=wrapText(c3,S.letter,PW-56).slice(0,11),total=lines.join('').length;
-  const [pg,c4]=mkc();
-  function right(p,a){c4.setTransform(K,0,0,K,0,0);c4.clearRect(0,0,PW,PH);c4.drawImage(base,0,0,PW,PH);
-    c4.fillStyle='#6b3a52';c4.font='21px Gaegu';c4.textAlign='left';let n=Math.floor(p*total),y=30+36+22;
-    for(const l of lines){if(n<=0)break;c4.fillText(l.slice(0,n),28,y);n-=l.length;y+=25.6}
-    if(a>0){c4.globalAlpha=a;c4.fillStyle=acc;c4.font='30px "Great Vibes"';c4.textAlign='right';c4.fillText(S.signed,PW-28,PH-30);c4.globalAlpha=1}
-    return pg}
+  const cov=await coverCanvas(K),ins=await makeInside(K),lft=ins.left,right=ins.right;
   return{cov,lft,right,acc,b1:cs.getPropertyValue('--bg1').trim(),b2:cs.getPropertyValue('--bg2').trim()};
 }
 const clamp=(x,a=0,b=1)=>Math.max(a,Math.min(b,x)),ease=x=>x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2;
@@ -732,17 +760,17 @@ $('vSave').onclick=async()=>{
 if(window.MediaRecorder&&HTMLCanvasElement.prototype.captureStream)$('bVid').hidden=false;
 
 /* ---------- steps ---------- */
-const STEPS=['Occasion','Picture','Style','Inside'];let step=0;
+const STEPS=['Occasion','Front','Front style','Inside style','Message'];let step=0;
 const sb=$('stepbar');STEPS.forEach((n,i)=>{const b=document.createElement('button');b.type='button';b.innerHTML=`<i></i>${i+1}. ${n}`;b.onclick=()=>goStep(i);sb.appendChild(b)});
 function goStep(i){step=Math.max(0,Math.min(STEPS.length-1,i));
   document.querySelectorAll('.step').forEach(s=>s.classList.toggle('on',+s.dataset.s===step));
   [...sb.children].forEach((b,k)=>{b.classList.toggle('done',k<step);k===step?b.setAttribute('aria-current','step'):b.removeAttribute('aria-current')});
   $('bBack').hidden=step===0;$('bNext').hidden=step===STEPS.length-1;
-  setOpen(step===3) }
+  setOpen(step>=3) }
 $('bBack').onclick=()=>goStep(step-1);$('bNext').onclick=()=>goStep(step+1);
 goStep(0);
 
-dotsInit();buildPics();setOpen(false);apply();refreshCustomThumbs();fit();
+$('iLetter').value=S.letter;buildPics();setOpen(false);apply();refreshCustomThumbs();fit();
 </script>
 </body>
 </html>
