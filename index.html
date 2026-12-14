@@ -15,8 +15,8 @@ body{font-family:'Gaegu',system-ui,sans-serif;color:var(--ink);background:linear
 #snow{position:fixed;inset:0;pointer-events:none;z-index:5}
 .app{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:14px 12px 24px;gap:14px}
 .brand{font-family:'Cormorant Garamond',serif;font-style:italic;font-size:22px;color:var(--accent);letter-spacing:.5px}
-.layout{display:flex;gap:40px;align-items:center;justify-content:center;width:100%;max-width:1100px;flex-wrap:wrap}
-.stage{flex:1 1 560px;min-width:300px;height:min(680px,calc(100vh - 60px));min-height:520px;display:flex;align-items:center;justify-content:center;perspective:2000px;position:relative;overflow:visible}
+.layout{display:flex;gap:40px;align-items:center;justify-content:center;width:100%;max-width:1260px;flex-wrap:wrap}
+.stage{flex:1 1 560px;min-width:300px;height:min(900px,calc(100vh - 60px));min-height:520px;display:flex;align-items:center;justify-content:center;perspective:2000px;position:relative;overflow:visible}
 .scaler{transform-origin:center;transition:transform .6s cubic-bezier(.6,.05,.2,1);width:300px;height:420px;position:relative}
 .book{position:relative;width:300px;height:420px;transform-style:preserve-3d;transition:transform 1.1s cubic-bezier(.6,.05,.2,1);cursor:pointer;outline:none}
 .book.open{transform:translateX(150px)}
@@ -416,7 +416,7 @@ $('bCopy').onclick=async()=>{
 function fit(){
   const st=$('stage'),w=st.clientWidth,h=st.clientHeight;
   const mob=innerWidth<=900,o=typeof isOpen!=='undefined'&&isOpen,need=o?660:370;
-  let k=Math.min(o?1.3:1.45,w/need);if(!mob)k=Math.min(k,(h-175)/420,1.4);
+  let k=Math.min(o?1.3:1.45,w/need);if(!mob)k=Math.min(w/need,(h-215)/420,1.9);
   $('scaler').style.transform=`scale(${k})`;
   if(mob)st.style.height=Math.round(420*k+132)+'px';else st.style.height='';
 }
