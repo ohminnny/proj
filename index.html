@@ -342,15 +342,15 @@ buildCust('custI',()=>S.icust,[['a','Main'],['s','Soft tint']],'itheme');
 mk('patterns',Object.keys(PATS).map(n=>({label:n})),'pat',(sw,it,i)=>{sw.style.backgroundImage=uri(PATS[it.label]('#c27a96'));sw.style.backgroundSize='auto 60%';sw.style.backgroundRepeat='repeat';sw.style.backgroundPosition='center'});
 [...$('patterns').children].forEach(b=>{const f=b.onclick;b.onclick=()=>{f();setOpen(true)}});
 mk('shapes',SHAPE_NAMES.map(n=>({label:n})),'shape',(sw,it)=>{sw.innerHTML=`<svg viewBox="0 0 200 250"><path d="${pth(scl(SHAPES[it.label](),.9))}" fill="#e9b3c6" stroke="#cf8aa6" stroke-width="8"/></svg>`},'sq');
-mk('edges',EDGES.map(n=>({label:n})),'edge',(sw,it,i)=>{const sh=SHAPES.Oval(),e=edgeArt(it.label,sh);sw.innerHTML=`<svg viewBox="0 0 200 250" style="--accent:#cf6f9c;--scallop:#f5c3d3"><defs><clipPath id="ec${i}"><path d="${pth(scl(sh,e.k))}"/></clipPath></defs><g clip-path="url(#ec${i})"><rect width="200" height="250" fill="#c9c4e0"/></g>${e.art}</svg>`},'sq');
+mk('edges',EDGES.map(n=>({label:n})),'edge',(sw,it,i)=>{const sh=SHAPES.Oval(),e=edgeArt(it.label,sh);sw.innerHTML=`<svg viewBox="0 0 200 250" style="--accent:#cf6f9c;--scallop:#f5c3d3"><defs><clipPath id="ec${i}"><path d="${pth(scl(sh,e.k))}"/></clipPath></defs>${e.u?e.art:''}<g clip-path="url(#ec${i})"><rect width="200" height="250" fill="#c9c4e0"/></g>${e.u?'':e.art}</svg>`},'sq');
 
 /* ---------- oval cover art ---------- */
 function edgeArt(name,sh){
   const P=k=>pth(scl(sh,k)),C=(k,sp,r)=>resample(scl(sh,k),sp).map(p=>`<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="${r}"/>`).join('');
   switch(name){
-   case'Scalloped':return{k:.86,art:`<g fill="var(--scallop)">${C(.97,19,13)}<path d="${P(.97)}"/></g><path d="${P(.91)}" fill="#fff" opacity=".55"/>`};
+   case'Scalloped':return{u:1,k:.86,art:`<g fill="var(--scallop)">${C(.97,19,13)}<path d="${P(.97)}"/></g><path d="${P(.91)}" fill="#fff" opacity=".55"/>`};
    case'Double line':return{k:.9,art:`<path d="${P(.99)}" fill="none" stroke="var(--accent)" stroke-width="2.4"/><path d="${P(.94)}" fill="none" stroke="var(--accent)" stroke-width="1" opacity=".8"/>`};
-   case'Smooth':return{k:.9,art:`<path d="${P(.99)}" fill="var(--scallop)"/><path d="${P(.93)}" fill="#fff" opacity=".7"/>`};
+   case'Smooth':return{u:1,k:.9,art:`<path d="${P(.99)}" fill="var(--scallop)"/><path d="${P(.93)}" fill="#fff" opacity=".7"/>`};
    case'Dotted':return{k:.9,art:`<g fill="var(--accent)">${C(.97,10,3)}</g>`};
    case'Gold':return{k:.92,art:`<path d="${P(.99)}" fill="none" stroke="#c9a45a" stroke-width="6"/><path d="${P(.99)}" fill="none" stroke="#f3de9e" stroke-width="1.6"/>`};
    default:return{k:1,art:''};
@@ -359,7 +359,7 @@ function edgeArt(name,sh){
 function drawOval(){
   const sh=SHAPES[SHAPE_NAMES[S.shape]](),e=edgeArt(EDGES[S.edge],sh),scene=SCENES[PIC_NAMES[S.pic]]();
   $('oval').innerHTML=`<defs><clipPath id="oc"><path d="${pth(scl(sh,e.k))}"/></clipPath></defs>
-  <g clip-path="url(#oc)">${scene}</g>${e.art}`;
+  ${e.u?e.art:''}<g clip-path="url(#oc)">${scene}</g>${e.u?'':e.art}`;
 }
 function dotsInit(){const d=$('dots');d.innerHTML='';[[18,64],[255,92],[40,200],[262,250],[24,318],[250,360],[150,395]].forEach(([x,y])=>{const i=document.createElement('i');i.style.left=x+'px';i.style.top=y+'px';d.appendChild(i)})}
 
