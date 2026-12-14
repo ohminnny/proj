@@ -29,13 +29,13 @@ body{font-family:'Gaegu',system-ui,sans-serif;color:var(--ink);background:linear
 .front .small{position:absolute;top:14px;width:100%;text-align:center;font-family:'Cormorant Garamond',serif;font-style:italic;color:var(--accent);font-size:15px;opacity:.9}
 .front h1{margin:0;position:absolute;top:36px;left:0;width:100%;text-align:center;font-family:'Great Vibes',cursive;font-weight:400;color:var(--accent);font-size:54px;line-height:.92;text-shadow:0 2px 0 rgba(255,255,255,.9),0 3px 8px rgba(0,0,0,.12);transition:color .5s}
 .front h1 span{display:block}
-.front h1 span+span{margin-left:34px;margin-top:2px}
+.front h1 span+span{margin-top:2px}
 .front .oval{position:absolute;left:40px;bottom:8px;width:220px;height:275px}
 .hint{position:absolute;bottom:-34px;width:100%;text-align:center;font-size:17px;opacity:.7}
 .inner{position:absolute;inset:0;padding:30px 28px 24px;display:flex;flex-direction:column}
 .inner .band{position:absolute;left:0;right:0;height:16px;opacity:.55}
 .inner .band.t{top:0}.inner .band.b{bottom:0}
-.greet{font-family:'Great Vibes',cursive;font-size:38px;color:var(--accent);line-height:1.05;margin:2px 0 10px;word-break:break-word}
+.greet{text-align:center;font-family:'Great Vibes',cursive;font-size:38px;color:var(--accent);line-height:1.05;margin:2px 0 10px;word-break:break-word}
 .letter{font-size:21px;line-height:1.22;white-space:pre-wrap;word-break:break-word;flex:1;overflow:hidden}
 .signed{font-family:'Great Vibes',cursive;font-size:30px;color:var(--accent);text-align:right;margin-top:6px;word-break:break-word}
 .leftpage{position:absolute;inset:0;display:flex;align-items:center;justify-content:center}
@@ -87,6 +87,7 @@ body.preview .stage{height:80vh}
 .stepbar button i{display:block;height:5px;border-radius:5px;background:#e4d6dd;margin-bottom:3px;transition:background .3s}.stepbar button[aria-current=step]{color:var(--accent);font-weight:700}.stepbar button[aria-current=step] i,.stepbar button.done i{background:var(--accent)}
 .step{display:none}.step.on{display:block;animation:sIn .3s}@keyframes sIn{from{opacity:0;transform:translateX(10px)}to{opacity:1;transform:none}}
 .nav{display:flex;justify-content:space-between;gap:10px;margin-top:16px}.nav .pill{flex:1;padding:9px}.nav .pill[hidden]{display:none}
+.vwrap{display:flex;justify-content:center}.vwrap canvas,.vwrap video{width:100%;max-width:260px;aspect-ratio:9/16;border-radius:14px;background:#000;display:block}.vbar{height:6px;border-radius:6px;background:#eadde3;margin:10px auto 0;max-width:260px;overflow:hidden}.vbar i{display:block;height:100%;width:0;background:var(--accent)}
 .chips{display:flex;flex-wrap:wrap;gap:6px}.chips .pill{padding:4px 12px}.chips .pill[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:700}
 @media(max-width:900px){.panel{flex-basis:100%;max-width:420px}.stage{height:470px;flex-basis:100%}}
 @media(prefers-reduced-motion:reduce){.book,.cover{transition-duration:.01s}}
@@ -121,6 +122,7 @@ body.preview .stage{height:80vh}
         <div class="hint" id="hint">click the card to open</div>
         <div class="controls">
           <button class="ib" id="bDl" aria-label="Download the card" title="Download the card"><svg viewBox="0 0 24 24"><path d="M12 4v10M7.5 10.5L12 15l4.5-4.5M5.5 19h13" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg></button>
+          <button class="ib" id="bVid" aria-label="Make a video of the card" title="Make a video of the card" hidden><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="12.5" height="12" rx="3"/><path d="M15.5 11l5-3v8l-5-3z"/></svg></button>
         </div>
       </div>
     </div>
@@ -166,6 +168,7 @@ body.preview .stage{height:80vh}
 </div></div>
 <input type="file" id="fileIn" accept="image/*" hidden>
 <div class="modal" id="saveModal"><div class="sheet"><h3>Your card</h3><img id="saveImg" alt="Your finished card" style="width:100%;border-radius:10px;display:block"><p class="padhint">Press and hold (or right-click) the image to save it.</p><div class="row"><button class="pill hot" id="sClose">done</button></div></div></div>
+<div class="modal" id="vidModal"><div class="sheet"><h3 id="vTitle">Making your video…</h3><div class="vwrap" id="vWrap"></div><div class="vbar" id="vBar"><i></i></div><p class="padhint" id="vHint">Keep this tab open for a few seconds.</p><div class="row"><button class="pill" id="vClose">close</button><button class="pill hot" id="vSave" hidden>save video</button></div></div></div>
 <div class="toast" id="toast"></div>
 
 <script>
@@ -497,7 +500,7 @@ async function renderCard(){
   
   const spans=[...document.querySelectorAll('.front h1 span')],fs=parseFloat(document.querySelector('.front h1').style.fontSize)||54;
   c.font=`${fs}px "Great Vibes"`;
-  spans.forEach((s,i)=>c.fillText(s.textContent,x0+PW/2+(i?17:0),PAD+30+fs*.92*(i+1)+i*2));
+  spans.forEach((s,i)=>c.fillText(s.textContent,x0+PW/2,PAD+30+fs*.92*(i+1)+i*2));
   c.restore();
   const ov=$('oval').cloneNode(true);ov.setAttribute('xmlns','http://www.w3.org/2000/svg');ov.setAttribute('width',220);ov.setAttribute('height',275);
   const svg=ov.outerHTML.replace(/var\(--scallop\)/g,sca).replace(/var\(--accent\)/g,acc);
@@ -512,7 +515,7 @@ async function renderCard(){
   c.save();rr(c,x2,PAD,PW,PH,8);c.clip();
   c.globalAlpha=.55;c.fillStyle=pat;c.save();c.translate(x2,PAD);c.fillRect(0,0,PW,16);c.restore();c.save();c.translate(x2,PAD+PH-16);c.fillRect(0,0,PW,16);c.restore();c.globalAlpha=1;
   const dc=S.occ==='Christmas'?'#3f7d4f':acc;[[18,64],[255,92],[40,200],[262,250],[24,318],[250,360],[150,395]].forEach(([x,y])=>{c.fillStyle=dc;c.beginPath();c.arc(x2+x+3.5,PAD+y+3.5,3.5,0,6.2832);c.fill()});
-  c.fillStyle=acc;c.font='38px "Great Vibes"';c.fillText(S.greet,x2+28,PAD+30+36);
+  c.fillStyle=acc;c.font='38px "Great Vibes"';c.textAlign='center';c.fillText(S.greet,x2+PW/2,PAD+30+36);c.textAlign='left';
   c.fillStyle='#6b3a52';c.font='21px Gaegu';const maxW=PW-56;let y=PAD+30+36+22;
   wrapText(c,S.letter,maxW).slice(0,11).forEach(l=>{c.fillText(l,x2+28,y);y+=25.6});
   c.fillStyle=acc;c.font='30px "Great Vibes"';c.textAlign='right';c.fillText(S.signed,x2+PW-28,PAD+PH-30);
@@ -533,6 +536,102 @@ $('bDl').onclick=async()=>{
 };
 $('sClose').onclick=()=>$('saveModal').classList.remove('show');
 $('saveModal').onclick=e=>{if(e.target.id==='saveModal')$('saveModal').classList.remove('show')};
+
+/* ---------- video of the card opening ---------- */
+const VW=720,VH=1280,VT=7.6;
+async function makePages(){
+  await Promise.all(['54px "Great Vibes"','21px Gaegu'].map(f=>document.fonts.load(f)));
+  const K=2.5,PW=300,PH=420;
+  const mkc=()=>{const c=document.createElement('canvas');c.width=PW*K;c.height=PH*K;const x=c.getContext('2d');x.scale(K,K);return[c,x]};
+  const cs=getComputedStyle(document.documentElement),acc=cs.getPropertyValue('--accent').trim(),sca=cs.getPropertyValue('--scallop').trim();
+  const t=THEMES[S.theme],pk=Object.keys(PATS)[S.pat];
+  const patImg=await loadImg('data:image/svg+xml,'+encodeURIComponent(PATS[pk](t.s)));
+  const [cov,c1]=mkc();rr(c1,0,0,PW,PH,8);c1.clip();c1.fillStyle='#fbf9fb';c1.fillRect(0,0,PW,PH);
+  c1.textAlign='center';c1.fillStyle=acc;
+  const spans=[...document.querySelectorAll('.front h1 span')],fs=parseFloat(document.querySelector('.front h1').style.fontSize)||54;
+  c1.font=`${fs}px "Great Vibes"`;spans.forEach((s,i)=>c1.fillText(s.textContent,PW/2,30+fs*.92*(i+1)+i*2));
+  const ov=$('oval').cloneNode(true);ov.setAttribute('xmlns','http://www.w3.org/2000/svg');ov.setAttribute('width',220);ov.setAttribute('height',275);
+  const svg=ov.outerHTML.replace(/var\(--scallop\)/g,sca).replace(/var\(--accent\)/g,acc);
+  const ovImg=await loadImg(URL.createObjectURL(new Blob([svg],{type:'image/svg+xml'})));
+  c1.drawImage(ovImg,40,PH-8-275,220,275);
+  const [lft,c2]=mkc();rr(c2,0,0,PW,PH,8);c2.clip();c2.fillStyle='#fffdfa';c2.fillRect(0,0,PW,PH);
+  c2.save();rr(c2,14,14,PW-28,PH-28,6);c2.clip();c2.globalAlpha=.7;c2.fillStyle=c2.createPattern(patImg,'repeat');c2.fillRect(0,0,PW,PH);c2.restore();
+  c2.fillStyle=sca;c2.beginPath();c2.arc(PW/2,PH/2,81,0,6.2832);c2.fill();c2.fillStyle='#fffdfa';c2.beginPath();c2.arc(PW/2,PH/2,75,0,6.2832);c2.fill();
+  c2.fillStyle=acc;c2.textAlign='center';c2.font='30px "Great Vibes"';
+  const bl=wrapText(c2,OCCS[S.occ].badge,110);bl.forEach((l,i)=>c2.fillText(l,PW/2,PH/2+9-(bl.length-1)*15+i*30));
+  const [base,c3]=mkc();rr(c3,0,0,PW,PH,8);c3.clip();c3.fillStyle='#fffdfa';c3.fillRect(0,0,PW,PH);
+  c3.globalAlpha=.55;c3.fillStyle=c3.createPattern(patImg,'repeat');c3.fillRect(0,0,PW,16);c3.save();c3.translate(0,PH-16);c3.fillRect(0,0,PW,16);c3.restore();c3.globalAlpha=1;
+  const dc=S.occ==='Christmas'?'#3f7d4f':acc;[[18,64],[255,92],[40,200],[262,250],[24,318],[250,360],[150,395]].forEach(([x,y])=>{c3.fillStyle=dc;c3.beginPath();c3.arc(x+3.5,y+3.5,3.5,0,6.2832);c3.fill()});
+  c3.fillStyle=acc;c3.textAlign='center';c3.font='38px "Great Vibes"';c3.fillText(S.greet,PW/2,66);c3.textAlign='left';
+  c3.font='21px Gaegu';const lines=wrapText(c3,S.letter,PW-56).slice(0,11),total=lines.join('').length;
+  const [pg,c4]=mkc();
+  function right(p,a){c4.setTransform(K,0,0,K,0,0);c4.clearRect(0,0,PW,PH);c4.drawImage(base,0,0,PW,PH);
+    c4.fillStyle='#6b3a52';c4.font='21px Gaegu';c4.textAlign='left';let n=Math.floor(p*total),y=30+36+22;
+    for(const l of lines){if(n<=0)break;c4.fillText(l.slice(0,n),28,y);n-=l.length;y+=25.6}
+    if(a>0){c4.globalAlpha=a;c4.fillStyle=acc;c4.font='30px "Great Vibes"';c4.textAlign='right';c4.fillText(S.signed,PW-28,PH-30);c4.globalAlpha=1}
+    return pg}
+  return{cov,lft,right,acc,b1:cs.getPropertyValue('--bg1').trim(),b2:cs.getPropertyValue('--bg2').trim()};
+}
+const clamp=(x,a=0,b=1)=>Math.max(a,Math.min(b,x)),ease=x=>x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2;
+let vidAbort=false;
+async function makeVideo(onProgress){
+  const P=await makePages(),cv=document.createElement('canvas');cv.width=VW;cv.height=VH;const c=cv.getContext('2d');c.imageSmoothingQuality='high';
+  const kind=OCCS[S.occ].kind,fl=Array.from({length:70},()=>({x:Math.random()*VW,y:Math.random()*VH,r:2+Math.random()*4,v:60+Math.random()*90,d:Math.random()*6.28,c:Math.floor(Math.random()*5)}));
+  const mimes=['video/mp4;codecs=avc1.42E01E','video/mp4','video/webm;codecs=vp9','video/webm;codecs=vp8','video/webm'],mime=mimes.find(m=>MediaRecorder.isTypeSupported(m))||'';
+  const rec=new MediaRecorder(cv.captureStream(30),mime?{mimeType:mime,videoBitsPerSecond:5e6}:{videoBitsPerSecond:5e6}),chunks=[];
+  rec.ondataavailable=e=>e.data.size&&chunks.push(e.data);
+  const done=new Promise(res=>rec.onstop=()=>res(new Blob(chunks,{type:(mime||'video/webm').split(';')[0]})));
+  const PW=300,PH=420;let t0=null,last=0;
+  function frame(now){
+    if(vidAbort){rec.state!=='inactive'&&rec.stop();return}
+    if(t0===null)t0=now;const t=(now-t0)/1000,dt=Math.min(.1,t-last);last=t;
+    const g=c.createLinearGradient(0,0,0,VH);g.addColorStop(0,P.b1);g.addColorStop(1,P.b2);c.fillStyle=g;c.fillRect(0,0,VW,VH);
+    const e=ease(clamp((t-1.3)/1.5)),s=2.2-1.12*e+(1-ease(clamp(t/.9)))*.1,cx=150*(1-e),ang=e*Math.PI;
+    c.save();c.globalAlpha=ease(clamp(t/.5));c.translate(VW/2,VH/2-20);c.scale(s,s);c.translate(-cx,-PH/2);
+    const typed=clamp((t-3.1)/2.6),sg=clamp((t-5.8)/.7);
+    c.shadowColor='rgba(60,80,110,.3)';c.shadowBlur=26;c.shadowOffsetY=10;
+    c.drawImage(P.right(typed,sg),0,0,PW,PH);c.shadowColor='transparent';
+    const co=Math.cos(ang);
+    if(co>=0){c.drawImage(P.cov,0,0,PW*Math.max(co,.001),PH)}
+    else{c.drawImage(P.lft,PW*co,0,-PW*co,PH)}
+    c.fillStyle=`rgba(0,0,0,${.14*Math.sin(ang)})`;if(co>=0)c.fillRect(0,0,PW*co,PH);else c.fillRect(PW*co,0,-PW*co,PH);
+    c.restore();
+    for(const f of fl){f.y+=f.v*dt;f.d+=dt*1.2;f.x+=Math.sin(f.d)*30*dt;if(f.y>VH+10){f.y=-10;f.x=Math.random()*VW}
+      if(kind==='snow'){c.fillStyle='rgba(255,255,255,.9)';c.beginPath();c.arc(f.x,f.y,f.r,0,6.283);c.fill()}
+      else if(kind==='confetti'){c.save();c.translate(f.x,f.y);c.rotate(f.d*3);c.fillStyle=CC[f.c];c.fillRect(-f.r*1.3,-f.r*.6,f.r*2.6,f.r*1.2);c.restore()}
+      else if(kind==='hearts'){c.fillStyle=f.c%2?'rgba(224,87,126,.55)':'rgba(244,165,186,.75)';c.font=(f.r*5+8)+'px sans-serif';c.fillText('♥',f.x,f.y)}
+      else{c.save();c.translate(f.x,f.y);c.rotate(f.d*2);c.fillStyle=f.c%2?'rgba(246,166,189,.7)':'rgba(255,255,255,.85)';c.beginPath();c.ellipse(0,0,f.r*1.6,f.r*.9,0,0,6.283);c.fill();c.restore()}}
+    onProgress&&onProgress(t/VT,cv);
+    if(t>=VT){rec.stop();return}
+    requestAnimationFrame(frame);
+  }
+  rec.start();requestAnimationFrame(frame);
+  return done;
+}
+let vidBlob=null,vidUrl=null;
+function vidReset(){vidAbort=true;$('vidModal').classList.remove('show')}
+$('vClose').onclick=vidReset;
+$('vidModal').onclick=e=>{if(e.target.id==='vidModal')vidReset()};
+$('bVid').onclick=async()=>{
+  vidAbort=false;vidBlob=null;const wrap=$('vWrap');wrap.innerHTML='';
+  $('vTitle').textContent='Making your video…';$('vHint').textContent='Keep this tab open for a few seconds.';$('vSave').hidden=true;$('vBar').style.display='';$('vBar').firstChild.style.width='0';
+  $('vidModal').classList.add('show');
+  try{
+    const blob=await makeVideo((p,cv)=>{if(!wrap.firstChild)wrap.appendChild(cv);$('vBar').firstChild.style.width=Math.round(clamp(p)*100)+'%'});
+    if(vidAbort)return;
+    vidBlob=blob;if(vidUrl)URL.revokeObjectURL(vidUrl);vidUrl=URL.createObjectURL(blob);
+    wrap.innerHTML='';const v=document.createElement('video');v.src=vidUrl;v.controls=true;v.loop=true;v.muted=true;v.autoplay=true;v.playsInline=true;wrap.appendChild(v);
+    $('vTitle').textContent='Your video';$('vBar').style.display='none';$('vSave').hidden=false;
+    $('vHint').textContent=dlApi?'Tap “save video” to keep it.':'Press and hold the video (or use its ⋯ menu) to save it.';
+  }catch(err){$('vidModal').classList.remove('show');toast("couldn't make the video on this device")}
+};
+$('vSave').onclick=async()=>{
+  if(!vidBlob)return;const ext=vidBlob.type.includes('mp4')?'mp4':'webm';
+  if(dlApi){try{await dlApi.save({filename:(S.title||'card').replace(/[^\w]+/g,'-').toLowerCase()+'-card.'+ext,data:vidBlob});toast('video saved ✦')}catch(e){toast('save was cancelled')}}
+  else toast('press and hold the video to save it');
+};
+if(window.MediaRecorder&&HTMLCanvasElement.prototype.captureStream)$('bVid').hidden=false;
+
 /* ---------- steps ---------- */
 const STEPS=['Occasion','Colors','Picture','Note'];let step=0;
 const sb=$('stepbar');STEPS.forEach((n,i)=>{const b=document.createElement('button');b.type='button';b.innerHTML=`<i></i>${i+1}. ${n}`;b.onclick=()=>goStep(i);sb.appendChild(b)});
