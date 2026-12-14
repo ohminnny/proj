@@ -137,11 +137,11 @@ body.preview .stage{height:80vh}
       <label>Cover title <small id="cT">0/26</small></label><input type="text" id="iTitle" maxlength="26">
       <label>Design</label><div class="chips" id="designs"></div>
       </div><div class="step" data-s="1"><label>Colors</label><div class="opts" id="colors"></div>
-      <label>Pattern</label><div class="opts" id="patterns"></div>
-      </div><div class="step" data-s="2"><label>Picture inside</label><div class="opts" id="pics"></div>
+            </div><div class="step" data-s="2"><label>Picture inside</label><div class="opts" id="pics"></div>
       <label>Shape</label><div class="opts" id="shapes"></div>
       <label>Edge</label><div class="opts" id="edges"></div>
-      </div><div class="step" data-s="3"><label>Title <small id="cG">0/22</small></label>
+      </div><div class="step" data-s="3"><label>Inside pattern <small>shown when the card opens</small></label><div class="opts" id="patterns"></div>
+      <label>Title <small id="cG">0/22</small></label>
       <input type="text" id="iGreet" maxlength="22" value="Dear Friends">
       <label>Your message <small id="cL">0/320</small></label>
       <textarea id="iLetter" rows="4" maxlength="320" placeholder="A wish, a memory, a thank-you for this year…">Wishing you a cozy, candle-lit season, hot cocoa in both hands, and a year ahead as kind as you've been to me.</textarea>
@@ -308,6 +308,7 @@ function mk(id,items,key,render,cls=''){
 }
 mk('colors',THEMES.map(t=>({label:t.n.replace(' & ',' &\n')})),'theme',(sw,_,i)=>{const t=THEMES[i];sw.style.background=`linear-gradient(135deg,${t.b1} 0 33%,${t.s} 33% 66%,${t.a} 66%)`});
 mk('patterns',Object.keys(PATS).map(n=>({label:n})),'pat',(sw,it,i)=>{sw.style.backgroundImage=uri(PATS[it.label]('#c27a96'));sw.style.backgroundSize='auto 60%';sw.style.backgroundRepeat='repeat';sw.style.backgroundPosition='center'});
+[...$('patterns').children].forEach(b=>{const f=b.onclick;b.onclick=()=>{f();setOpen(true)}});
 mk('shapes',SHAPE_NAMES.map(n=>({label:n})),'shape',(sw,it)=>{sw.innerHTML=`<svg viewBox="0 0 200 250"><path d="${pth(scl(SHAPES[it.label](),.9))}" fill="#e9b3c6" stroke="#cf8aa6" stroke-width="8"/></svg>`},'sq');
 mk('edges',EDGES.map(n=>({label:n})),'edge',(sw,it,i)=>{const sh=SHAPES.Oval(),e=edgeArt(it.label,sh);sw.innerHTML=`<svg viewBox="0 0 200 250" style="--accent:#cf6f9c;--scallop:#f5c3d3"><defs><clipPath id="ec${i}"><path d="${pth(scl(sh,e.k))}"/></clipPath></defs><g clip-path="url(#ec${i})"><rect width="200" height="250" fill="#c9c4e0"/></g>${e.art}</svg>`},'sq');
 
@@ -705,13 +706,13 @@ $('vSave').onclick=async()=>{
 if(window.MediaRecorder&&HTMLCanvasElement.prototype.captureStream)$('bVid').hidden=false;
 
 /* ---------- steps ---------- */
-const STEPS=['Occasion','Colors','Picture','Note'];let step=0;
+const STEPS=['Occasion','Colors','Picture','Inside'];let step=0;
 const sb=$('stepbar');STEPS.forEach((n,i)=>{const b=document.createElement('button');b.type='button';b.innerHTML=`<i></i>${i+1}. ${n}`;b.onclick=()=>goStep(i);sb.appendChild(b)});
 function goStep(i){step=Math.max(0,Math.min(STEPS.length-1,i));
   document.querySelectorAll('.step').forEach(s=>s.classList.toggle('on',+s.dataset.s===step));
   [...sb.children].forEach((b,k)=>{b.classList.toggle('done',k<step);k===step?b.setAttribute('aria-current','step'):b.removeAttribute('aria-current')});
   $('bBack').hidden=step===0;$('bNext').hidden=step===STEPS.length-1;
-  if(step===2||step===1){} }
+  setOpen(step===3) }
 $('bBack').onclick=()=>goStep(step-1);$('bNext').onclick=()=>goStep(step+1);
 goStep(0);
 
