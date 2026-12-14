@@ -88,6 +88,8 @@ body.preview .stage{height:80vh}
 .step{display:none}.step.on{display:block;animation:sIn .3s}@keyframes sIn{from{opacity:0;transform:translateX(10px)}to{opacity:1;transform:none}}
 .nav{display:flex;justify-content:space-between;gap:10px;margin-top:16px}.nav .pill{flex:1;padding:9px}.nav .pill[hidden]{display:none}
 .vwrap{display:flex;justify-content:center}.vwrap canvas,.vwrap video{width:100%;max-width:260px;aspect-ratio:9/16;border-radius:14px;background:#000;display:block}.vbar{height:6px;border-radius:6px;background:#eadde3;margin:10px auto 0;max-width:260px;overflow:hidden}.vbar i{display:block;height:100%;width:0;background:var(--accent)}
+.front h1,.front .oval{display:none}.covercv{position:absolute;inset:0;width:100%;height:100%;display:block}
+[hidden]{display:none!important}
 .chips{display:flex;flex-wrap:wrap;gap:6px}.chips .pill{padding:4px 12px}.chips .pill[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:700}
 @media(max-width:900px){.panel{flex-basis:100%;max-width:420px}.stage{height:470px;flex-basis:100%}}
 @media(prefers-reduced-motion:reduce){.book,.cover{transition-duration:.01s}}
@@ -113,6 +115,7 @@ body.preview .stage{height:80vh}
             <div class="face front">
               <h1><span>Happy</span><span>Holidays</span></h1>
               <svg class="oval" id="oval" viewBox="0 0 200 250"></svg>
+              <canvas id="coverCv" class="covercv" width="750" height="1050"></canvas>
             </div>
             <div class="face back">
               <div class="leftpage"><div class="tile" id="tile"></div><div class="badge" id="badge">Merry &amp; Bright</div></div>
@@ -132,6 +135,7 @@ body.preview .stage{height:80vh}
       <div class="stepbar" id="stepbar"></div>
       <div class="step" data-s="0"><label>Occasion</label><div class="chips" id="occs"></div>
       <label>Cover title <small id="cT">0/26</small></label><input type="text" id="iTitle" maxlength="26">
+      <label>Design</label><div class="chips" id="designs"></div>
       </div><div class="step" data-s="1"><label>Colors</label><div class="opts" id="colors"></div>
       <label>Pattern</label><div class="opts" id="patterns"></div>
       </div><div class="step" data-s="2"><label>Picture inside</label><div class="opts" id="pics"></div>
@@ -245,6 +249,7 @@ Hearts:()=>`<defs><radialGradient id="gh2" cx=".5" cy=".4" r=".8"><stop offset="
 Rose:()=>`<rect width="200" height="250" fill="#f7e6e9"/><path d="M100 140C98 180 104 210 100 240" stroke="#4f8a5b" stroke-width="5" fill="none"/><path d="M100 190C70 180 58 160 62 150C86 154 98 170 100 190Z" fill="#5f9d69"/><path d="M102 208C130 200 144 182 140 172C116 176 104 190 102 208Z" fill="#5f9d69"/><circle cx="100" cy="100" r="48" fill="#b3243f"/><path d="M62 90Q100 50 138 90Q124 138 100 144Q76 138 62 90Z" fill="#c9304e"/><path d="M100 80a16 16 0 1 1-3 17a26 26 0 1 0 8-36" fill="none" stroke="#7a1428" stroke-width="3" stroke-linecap="round"/><path d="M70 110Q100 132 130 110" fill="none" stroke="#8a1830" stroke-width="2.5"/>${HRT(36,52,1.4,'#f08fa9')}${HRT(164,170,1.6,'#f08fa9')}${dots(12,8,20,230)}`,
 Bouquet:()=>`<rect width="200" height="250" fill="#eef3e4"/><g stroke="#5f9d69" stroke-width="3" fill="none"><path d="M100 200Q70 150 60 100"/><path d="M100 200Q100 140 100 70"/><path d="M100 200Q130 150 142 104"/><path d="M100 200Q84 170 40 140"/><path d="M100 200Q118 170 162 144"/></g><g fill="#78b583"><ellipse cx="68" cy="150" rx="8" ry="16" transform="rotate(-35 68 150)"/><ellipse cx="134" cy="150" rx="8" ry="16" transform="rotate(35 134 150)"/></g>${FLW(60,100,22,'#f6a6bd','#ffd166')}${FLW(100,68,24,'#fff','#ffb347')}${FLW(142,104,22,'#c4a6f2','#ffd166')}${FLW(40,140,16,'#ffd166','#c0394f')}${FLW(162,144,16,'#8fd3ff','#ffd166')}<polygon points="64,176 136,176 114,240 86,240" fill="#f3d9c6"/><path d="M64 176H136" stroke="#e5c0a8" stroke-width="3"/><ellipse cx="100" cy="198" rx="16" ry="7" fill="#f08fa9"/><circle cx="100" cy="198" r="5" fill="#e0577e"/>`,
 Sunrise:()=>`<defs><linearGradient id="gs2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c8b6e2"/><stop offset=".5" stop-color="#f5a8a8"/><stop offset="1" stop-color="#fbd9a6"/></linearGradient></defs><rect width="200" height="250" fill="url(#gs2)"/><g stroke="#ffe9a8" stroke-width="3" stroke-linecap="round">${Array.from({length:11},(_,i)=>{const a=Math.PI+i/10*Math.PI;return `<line x1="${100+Math.cos(a)*58}" y1="${158+Math.sin(a)*58}" x2="${100+Math.cos(a)*76}" y2="${158+Math.sin(a)*76}"/>`}).join('')}</g><circle cx="100" cy="158" r="44" fill="#ffe27a"/><path d="M0 170Q60 140 110 168T200 158V250H0Z" fill="#a7c7a3"/><path d="M0 200Q70 176 130 200T200 190V250H0Z" fill="#7aae8b"/><path d="M0 226Q60 208 120 226T200 220V250H0Z" fill="#5b8f78"/><path d="M40 70q6-6 12 0q6-6 12 0M150 52q5-5 10 0q5-5 10 0M80 40q4-4 8 0q4-4 8 0" stroke="#6a5a72" stroke-width="1.8" fill="none"/>`,
+Sketch:()=>`<rect width="200" height="250" fill="#faf8f4"/><g transform="translate(0,48) scale(1)" fill="none" stroke="var(--ink)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">${(ART[S.occ]||ART.Custom)()}</g>`,
 Upload:()=>S.photo?`<rect width="200" height="250" fill="#fbf9fb"/><image href="${S.photo}" width="200" height="250" preserveAspectRatio="xMidYMid slice"/>`:`<rect width="200" height="250" fill="#f3eaf0"/>`,
 Draw:()=>S.drawing?`<image href="${S.drawing}" width="200" height="250" preserveAspectRatio="xMidYMid slice"/>`:`<rect width="200" height="250" fill="#fffaf3"/>`,
 Fireplace:()=>`<rect width="200" height="250" fill="#8b5a4a"/>
@@ -271,7 +276,7 @@ const OCCS={
  Thanks:{label:'Thank You',title:'Thank You',theme:1,badge:'With thanks',kind:'petals',greet:'Dear Friend',letter:"I'm so grateful for your kindness, and for every small thing you do that makes a big difference. Thank you, truly.",pics:['Bouquet','Sunrise']},
  Custom:{label:'Custom',title:'Hello',theme:0,badge:'Thinking of you',kind:'petals',greet:'Dear You',letter:"Just a little note to say you're on my mind. I hope your day is bright.",pics:['Sunrise','Bouquet','Hearts']}
 };
-const DEF={occ:'Christmas',title:OCCS.Christmas.title,theme:0,pat:0,pic:0,shape:0,edge:1,greet:OCCS.Christmas.greet,letter:OCCS.Christmas.letter,signed:'With love, Your name'};
+const DEF={occ:'Christmas',title:OCCS.Christmas.title,theme:0,pat:0,pic:0,shape:0,edge:1,design:0,greet:OCCS.Christmas.greet,letter:OCCS.Christmas.letter,signed:'With love, Your name'};
 let S=Object.assign({},DEF);
 
 /* ---------- shapes ---------- */
@@ -343,11 +348,14 @@ function apply(){
   document.querySelectorAll('.opts').forEach(b=>{const key={colors:'theme',patterns:'pat',pics:'pic',shapes:'shape',edges:'edge'}[b.id];[...b.children].forEach(o=>o.setAttribute('aria-pressed',+o.dataset.i===S[key]))});
   $('iGreet').value!==S.greet&&($('iGreet').value=S.greet);
   $('cG').textContent=S.greet.length+'/22';$('cL').textContent=S.letter.length+'/320';
-  const O=OCCS[S.occ];pkind=O.kind;$('badge').textContent=O.badge;r.setProperty('--dot',S.occ==='Christmas'?'#3f7d4f':t.a);
+  r.setProperty('--ink',shade(t.a,.55));const O=OCCS[S.occ];pkind=O.kind;$('badge').textContent=O.badge;r.setProperty('--dot',S.occ==='Christmas'?'#3f7d4f':t.a);
   [...occBox.children].forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===S.occ));
   $('iTitle').value!==S.title&&($('iTitle').value=S.title);$('cT').textContent=S.title.length+'/26';
   renderTitle();
   drawOval();
+  [...dBox.children].forEach(b=>b.setAttribute('aria-pressed',+b.dataset.i===S.design));
+  {const e=$('edges'),on=S.design!==2;e.hidden=!on;e.previousElementSibling.hidden=!on}
+  scheduleCover();
   if(typeof refreshCustomThumbs==='function'&&typeof UP!=='undefined')refreshCustomThumbs();
 }
 $('iTitle').oninput=e=>{S.title=e.target.value;apply()};
@@ -399,7 +407,7 @@ function setThumb(i,src,sym,label){const b=$('pics').children[i];if(!b)return;b.
   b.firstChild.innerHTML=src?`<img class="thumbimg" alt="" src="${src}">`:`<span class="plus">${sym}</span>`}
 function refreshCustomThumbs(){setThumb(UP,S.photo,'＋','Photo');setThumb(DR,S.drawing,'✎','Draw')}
 function buildPics(){
-  PIC_NAMES=OCCS[S.occ].pics.concat('Upload','Draw');UP=PIC_NAMES.length-2;DR=UP+1;
+  PIC_NAMES=OCCS[S.occ].pics.concat('Sketch','Upload','Draw');UP=PIC_NAMES.length-2;DR=UP+1;
   mk('pics',PIC_NAMES.map(n=>({label:n})),'pic',(sw,it)=>{sw.innerHTML=`<svg viewBox="0 0 200 250" preserveAspectRatio="xMidYMid slice">${SCENES[it.label]().replace(/id="g(\w+)"/g,'id="t$1"').replace(/url\(#g(\w+)\)/g,'url(#t$1)')}</svg>`},'sq');
   const pb=$('pics').children;
   pb[UP].onclick=()=>{if(S.photo&&S.pic!==UP){S.pic=UP;apply()}else if(photoImg)openPhoto(false);else $('fileIn').click()};
@@ -411,7 +419,7 @@ Object.keys(OCCS).forEach(k=>{const b=document.createElement('button');b.classNa
 function setOcc(n){
   if(n===S.occ)return;const o=OCCS[S.occ],w=OCCS[n],custom=S.pic>=PIC_NAMES.length-2?S.pic-(PIC_NAMES.length-2):-1;
   if(S.greet===o.greet)S.greet=w.greet;if(S.letter===o.letter)S.letter=w.letter;if(S.title===o.title)S.title=w.title;
-  S.occ=n;S.theme=w.theme;buildPics();S.pic=custom>=0?UP+custom:0;
+  S.occ=n;S.theme=w.theme;buildPics();S.pic=custom>=0?UP+custom:(S.design===1?PIC_NAMES.indexOf('Sketch'):0);
   $('iLetter').value=S.letter;$('iGreet').value=S.greet;apply();
 }
 let photoImg=null,pv={z:1,x:160,y:200,min:1,cover:1,contain:1};
@@ -496,16 +504,7 @@ async function renderCard(){
   const patImg=await loadImg('data:image/svg+xml,'+encodeURIComponent(PATS[pk](t.s)));
   const pat=c.createPattern(patImg,'repeat');
   /* cover */
-  c.save();c.textAlign='center';c.fillStyle=acc;
-  
-  const spans=[...document.querySelectorAll('.front h1 span')],fs=parseFloat(document.querySelector('.front h1').style.fontSize)||54;
-  c.font=`${fs}px "Great Vibes"`;
-  spans.forEach((s,i)=>c.fillText(s.textContent,x0+PW/2,PAD+30+fs*.92*(i+1)+i*2));
-  c.restore();
-  const ov=$('oval').cloneNode(true);ov.setAttribute('xmlns','http://www.w3.org/2000/svg');ov.setAttribute('width',220);ov.setAttribute('height',275);
-  const svg=ov.outerHTML.replace(/var\(--scallop\)/g,sca).replace(/var\(--accent\)/g,acc);
-  const ovImg=await loadImg(URL.createObjectURL(new Blob([svg],{type:'image/svg+xml'})));
-  c.drawImage(ovImg,x0+40,PAD+PH-8-275,220,275);
+  {const cvc=await coverCanvas(K);c.save();rr(c,x0,PAD,PW,PH,8);c.clip();c.drawImage(cvc,x0,PAD,PW,PH);c.restore()}
   /* inner left */
   c.save();rr(c,x1+14,PAD+14,PW-28,PH-28,6);c.clip();c.globalAlpha=.7;c.fillStyle=pat;c.save();c.translate(x1,PAD);c.fillRect(0,0,PW,PH);c.restore();c.restore();
   c.save();c.fillStyle=sca;c.beginPath();c.arc(x1+PW/2,PAD+PH/2,81,0,6.2832);c.fill();c.fillStyle='#fffdfa';c.beginPath();c.arc(x1+PW/2,PAD+PH/2,75,0,6.2832);c.fill();
@@ -537,6 +536,86 @@ $('bDl').onclick=async()=>{
 $('sClose').onclick=()=>$('saveModal').classList.remove('show');
 $('saveModal').onclick=e=>{if(e.target.id==='saveModal')$('saveModal').classList.remove('show')};
 
+
+/* ---------- cover painters (one source for the page, PNG and video) ---------- */
+const imgCache=new Map();
+function svgImg(svg,w,h){if(imgCache.size>40)imgCache.clear();if(!imgCache.has(svg)){const s=svg.replace('<svg ',`<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" `);imgCache.set(svg,loadImg('data:image/svg+xml;charset=utf-8,'+encodeURIComponent(s)))}return imgCache.get(svg)}
+const DESIGNS=['Classic','Minimal script','Wreath photo'];
+const SUBS={Christmas:['AND HAPPY NEW YEAR','wishing you a cozy, joyful season'],NewYear:['WISHING YOU JOY & PEACE','here is to a bright new year'],Birthday:['MAKE EVERY MOMENT SWEET','wishing you a day full of joy'],Valentine:['YOU ARE MY FAVOURITE','sending you all my love'],Thanks:['WITH GRATITUDE','thank you from my heart'],Custom:['THINKING OF YOU','thinking of you today']};
+function shade(hex,f){const n=parseInt(hex.replace('#',''),16),r=n>>16,g=(n>>8)&255,b=n&255,m=v=>Math.round(v*(1-f));return `rgb(${m(r)},${m(g)},${m(b)})`}
+function spaced(c,t,cx,y,sp){const ws=[...t].map(ch=>c.measureText(ch).width),tot=ws.reduce((a,b)=>a+b,0)+sp*(ws.length-1);let x=cx-tot/2;c.textAlign='left';[...t].forEach((ch,i)=>{c.fillText(ch,x,y);x+=ws[i]+sp})}
+function titleLines(){const w=S.title.trim().split(/\s+/).filter(Boolean);let l1=w.join(' '),l2='';if(w.length>1){let best=1,bd=1e9;for(let i=1;i<w.length;i++){const d=Math.abs(w.slice(0,i).join(' ').length-w.slice(i).join(' ').length);if(d<bd){bd=d;best=i}}l1=w.slice(0,best).join(' ');l2=w.slice(best).join(' ')}return[l1,l2].filter(Boolean)}
+const ART={
+ Christmas:k=>`<path d="M100 12L70 52L84 50L56 86L72 84L42 122L158 122L128 84L144 86L116 50L130 52Z"/><path d="M92 122v18M108 122v18"/><path d="M88 34q12 8 24 0M80 68q20 10 40 0M68 102q32 12 64 0"/><path d="M100 12l-10-8 10-2zM100 12l10-8-10-2z"/><path d="M30 40v14M23 47h14M25 42l10 10M35 42l-10 10M170 62v14M163 69h14M165 64l10 10M175 64l-10 10"/>`,
+ NewYear:k=>{const b=(x,y,r)=>Array.from({length:12},(_,i)=>{const a=i/12*6.2832;return `M${x+Math.cos(a)*r*.3} ${y+Math.sin(a)*r*.3}L${x+Math.cos(a)*r} ${y+Math.sin(a)*r}`}).join('');return `<path d="${b(60,50,34)}"/><path d="${b(138,38,28)}"/><path d="${b(100,98,24)}"/><path d="M40 140h120M30 148h140"/>`},
+ Birthday:k=>`<ellipse cx="70" cy="48" rx="22" ry="28"/><ellipse cx="108" cy="40" rx="22" ry="28"/><ellipse cx="146" cy="52" rx="20" ry="26"/><path d="M70 76Q90 110 108 142M108 68Q108 110 108 142M146 78Q126 110 108 142"/><path d="M62 38q4-10 12-12M100 30q4-8 12-10"/>`,
+ Valentine:k=>`<path d="M100 132C36 92 38 28 76 28C92 28 100 40 100 50C100 40 108 28 124 28C162 28 164 92 100 132Z"/><path d="M26 60v12M20 66h12M176 40v12M170 46h12"/>`,
+ Thanks:k=>{let s='<path d="M30 132Q96 112 164 34"/>';for(let i=1;i<=7;i++){const t=i/8,x=30+(164-30)*t,y=132-(132-34)*Math.pow(t,1.15)-Math.sin(t*3)*8,a=(i%2?-1:1)*38-30;s+=`<ellipse cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" rx="15" ry="5" transform="rotate(${a} ${x.toFixed(1)} ${y.toFixed(1)}) translate(${i%2?-12:12} ${i%2?-7:7})"/>`}return s+'<circle cx="166" cy="30" r="5"/>'}
+};ART.Custom=ART.Thanks;
+async function picImage(){const n=PIC_NAMES[S.pic];if(n==='Upload'&&S.photo)return loadImg(S.photo);if(n==='Draw'&&S.drawing)return loadImg(S.drawing);
+  return svgImg(`<svg viewBox="0 0 200 250" preserveAspectRatio="xMidYMid slice">${SCENES[n]().replace(/var\(--ink\)/g,shade(getComputedStyle(document.documentElement).getPropertyValue('--accent').trim(),.55))}</svg>`,400,500)}
+async function paintClassic(c,acc,sca){
+  const PW=300,PH=420;c.fillStyle='#fbf9fb';c.fillRect(0,0,PW,PH);
+  const fs=parseFloat(document.querySelector('.front h1').style.fontSize)||54;c.fillStyle=acc;c.textAlign='center';c.font=`${fs}px "Great Vibes"`;
+  titleLines().forEach((t,i)=>c.fillText(t,PW/2,30+fs*.92*(i+1)+i*2));
+  const ov=$('oval').cloneNode(true);
+  const svg=ov.outerHTML.replace(/var\(--scallop\)/g,sca).replace(/var\(--accent\)/g,acc).replace(/var\(--ink\)/g,shade(acc,.55));
+  c.drawImage(await svgImg(svg,220,275),40,PH-8-275,220,275);
+}
+async function paintMinimal(c,acc,sca){
+  const PW=300,PH=420,ink=shade(acc,.55);c.fillStyle='#faf8f4';c.fillRect(0,0,PW,PH);
+  const ls=titleLines();let fs=ls.length>1?84:96;c.font=`${fs}px "Great Vibes"`;const mw=Math.max(...ls.map(l=>c.measureText(l).width),1);fs=Math.max(30,Math.min(fs,fs*226/mw));
+  c.fillStyle=ink;c.font=`${fs}px "Great Vibes"`;c.textAlign='center';
+  c.save();c.translate(PW/2,56+fs*.5);c.rotate(-.07);ls.forEach((t,i)=>c.fillText(t,(i?14:-6),i*fs*.8));c.restore();
+  const yb=56+fs*.5+(ls.length-1)*fs*.8+20;
+  c.strokeStyle=ink;c.lineWidth=1.6;c.lineCap='round';c.beginPath();c.moveTo(60,yb);c.bezierCurveTo(120,yb+14,200,yb-10,244,yb+2);c.stroke();
+  const top=yb+14,bot=PH-46,hh=Math.min(bot-top,250),ww=hh*.8;
+  const ov=$('oval').cloneNode(true);
+  const svg=ov.outerHTML.replace(/var\(--scallop\)/g,sca).replace(/var\(--accent\)/g,acc).replace(/var\(--ink\)/g,ink);
+  c.drawImage(await svgImg(svg,220,275),PW/2-ww/2,top+(bot-top-hh)/2,ww,hh);
+  c.fillStyle=ink;c.font='bold 13px Gaegu';spaced(c,(SUBS[S.occ]||SUBS.Custom)[0],PW/2,PH-24,3.4);
+}
+function leaf(c,x,y,a,len,col){c.save();c.translate(x,y);c.rotate(a);c.fillStyle=col;c.beginPath();c.moveTo(0,0);c.quadraticCurveTo(len*.5,-len*.38,len,0);c.quadraticCurveTo(len*.5,len*.38,0,0);c.fill();c.restore()}
+function berry(c,x,y,r,col){c.fillStyle=col;c.beginPath();c.arc(x,y,r,0,6.2832);c.fill();c.fillStyle='rgba(255,255,255,.45)';c.beginPath();c.arc(x-r*.3,y-r*.3,r*.3,0,6.2832);c.fill()}
+function sprig(c,x,y,ang,len,bc){const G=['#6b9a6c','#86b184','#5a8a5e'];c.save();c.translate(x,y);c.rotate(ang);c.strokeStyle='#6a8a62';c.lineWidth=1.6;c.lineCap='round';c.beginPath();c.moveTo(0,0);c.quadraticCurveTo(len*.5,len*.12,len,-len*.08);c.stroke();
+  for(let i=1;i<=7;i++){const t=i/7.6,px=len*t,py=len*.12*2*t*(1-t)-len*.08*t*t+0,s=i%2?1:-1;leaf(c,px,py,s*.75,17-i*.5,G[i%3])}
+  berry(c,len,-len*.08,3.2,bc);berry(c,len-7,-len*.08+5,2.8,bc);berry(c,len-3,-len*.08-6,2.6,bc);c.restore()}
+async function paintWreath(c,acc,sca){
+  const PW=300,PH=420,bc=S.occ==='Christmas'?'#c8453f':acc,G=['#6b9a6c','#86b184','#5a8a5e'];
+  c.fillStyle='#f8f3ea';c.fillRect(0,0,PW,PH);
+  sprig(c,-4,-2,.62,110,bc);sprig(c,-2,24,.2,64,bc);sprig(c,PW+4,-2,Math.PI-.62,110,bc);sprig(c,PW+2,24,Math.PI-.2,64,bc);
+  sprig(c,-4,PH+2,-.95,70,bc);sprig(c,PW+4,PH+2,Math.PI+.95,70,bc);
+  const sh=SHAPES[SHAPE_NAMES[S.shape]](),sc2=.8,cx=150,cy=236,map=p=>[cx+(p[0]-sh.c[0])*sc2,cy+(p[1]-sh.c[1])*sc2];
+  const im=await picImage(),inner=scl(sh,.9).map(map);
+  c.save();c.beginPath();inner.forEach((p,i)=>i?c.lineTo(p[0],p[1]):c.moveTo(p[0],p[1]));c.closePath();c.clip();const tp=map([0,0]);c.drawImage(im,tp[0],tp[1],200*sc2,250*sc2);c.restore();
+  const ring=resample(scl(sh,.97),10).map(map),n=ring.length,ctr=map(sh.c);
+  c.strokeStyle='#6a8a62';c.lineWidth=2;c.beginPath();ring.forEach((p,i)=>i?c.lineTo(p[0],p[1]):c.moveTo(p[0],p[1]));c.closePath();c.stroke();
+  let bi=0;ring.forEach((p,i)=>{if(p[1]>ring[bi][1])bi=i});
+  ring.forEach((p,i)=>{const a=ring[(i+1)%n],b=ring[(i-1+n)%n],t=Math.atan2(a[1]-b[1],a[0]-b[0]);leaf(c,p[0],p[1],t-.55,17,G[i%3]);leaf(c,p[0],p[1],t+.55,15,G[(i+1)%3]);
+    if(i%5===2){const dx=p[0]-ctr[0],dy=p[1]-ctr[1],d=Math.hypot(dx,dy)||1;berry(c,p[0]+dx/d*4,p[1]+dy/d*4,3,bc);berry(c,p[0]+dx/d*9+3,p[1]+dy/d*9,2.5,bc)}});
+  const bp=ring[bi];c.save();c.translate(bp[0],bp[1]-4);c.fillStyle=acc;
+  c.beginPath();c.moveTo(0,0);c.bezierCurveTo(-34,-22,-40,16,-8,6);c.closePath();c.fill();c.beginPath();c.moveTo(0,0);c.bezierCurveTo(34,-22,40,16,8,6);c.closePath();c.fill();
+  c.beginPath();c.moveTo(-3,4);c.lineTo(-18,30);c.lineTo(-8,26);c.lineTo(-2,34);c.lineTo(2,6);c.closePath();c.fill();c.beginPath();c.moveTo(3,4);c.lineTo(18,30);c.lineTo(8,26);c.lineTo(2,34);c.lineTo(-2,6);c.closePath();c.fill();
+  c.fillStyle=shade(acc,.2);c.beginPath();c.ellipse(0,2,7,6,0,0,6.2832);c.fill();c.restore();
+  /* arc title */
+  const topY=Math.min(...ring.map(p=>p[1])),t=S.title.trim(),R2=125,apex=topY-22,ccy=apex+R2;let size=44;c.font=`${size}px "Great Vibes"`;const meas=()=>[...t].reduce((a,ch)=>a+c.measureText(ch).width,0);
+  const lim=1.9*R2;if(meas()>lim){size=Math.max(24,size*lim/meas());c.font=`${size}px "Great Vibes"`}
+  c.fillStyle=acc;const ws=[...t].map(ch=>c.measureText(ch).width),tot=ws.reduce((a,b)=>a+b,0);let a=-Math.PI/2-tot/R2/2;
+  [...t].forEach((ch,i)=>{const am=a+ws[i]/2/R2;c.save();c.translate(cx+R2*Math.cos(am),ccy+R2*Math.sin(am));c.rotate(am+Math.PI/2);c.textAlign='center';c.fillText(ch,0,0);c.restore();a+=ws[i]/R2});
+  c.fillStyle=acc;c.font='21px Gaegu';c.textAlign='center';const tl=wrapText(c,(SUBS[S.occ]||SUBS.Custom)[1],170);tl.slice(0,2).forEach((l,i)=>c.fillText(l,PW/2,Math.max(bp[1]+46,PH-40)+i*23));
+}
+async function coverCanvas(K=2.5){
+  await Promise.all(['54px "Great Vibes"','21px Gaegu','bold 13px Gaegu'].map(f=>document.fonts.load(f)));
+  const PW=300,PH=420,cv=document.createElement('canvas');cv.width=PW*K;cv.height=PH*K;const c=cv.getContext('2d');c.scale(K,K);
+  const cs=getComputedStyle(document.documentElement),acc=cs.getPropertyValue('--accent').trim(),sca=cs.getPropertyValue('--scallop').trim();
+  c.save();rr(c,0,0,PW,PH,8);c.clip();
+  if(S.design===1)await paintMinimal(c,acc,sca);else if(S.design===2)await paintWreath(c,acc,sca);else await paintClassic(c,acc,sca);
+  c.restore();return cv}
+let cvTok=0,cvQ=false;
+function scheduleCover(){if(cvQ)return;cvQ=true;requestAnimationFrame(async()=>{cvQ=false;const tok=++cvTok;try{const cv=await coverCanvas(2.5);if(tok===cvTok){const t=$('coverCv'),x=t.getContext('2d');x.clearRect(0,0,t.width,t.height);x.drawImage(cv,0,0,t.width,t.height)}}catch(e){console.error(e)}})}
+const dBox=$('designs');DESIGNS.forEach((n,i)=>{const b=document.createElement('button');b.type='button';b.className='pill';b.textContent=n;b.dataset.i=i;b.onclick=()=>{const was=S.design;S.design=i;const sk=PIC_NAMES.indexOf('Sketch'),custom=S.pic>=UP;
+    if(i===1&&!custom)S.pic=sk;else if(was===1&&i!==1&&S.pic===sk)S.pic=0;apply()};dBox.appendChild(b)});
+
 /* ---------- video of the card opening ---------- */
 const VW=720,VH=1280,VT=7.6;
 async function makePages(){
@@ -546,14 +625,7 @@ async function makePages(){
   const cs=getComputedStyle(document.documentElement),acc=cs.getPropertyValue('--accent').trim(),sca=cs.getPropertyValue('--scallop').trim();
   const t=THEMES[S.theme],pk=Object.keys(PATS)[S.pat];
   const patImg=await loadImg('data:image/svg+xml,'+encodeURIComponent(PATS[pk](t.s)));
-  const [cov,c1]=mkc();rr(c1,0,0,PW,PH,8);c1.clip();c1.fillStyle='#fbf9fb';c1.fillRect(0,0,PW,PH);
-  c1.textAlign='center';c1.fillStyle=acc;
-  const spans=[...document.querySelectorAll('.front h1 span')],fs=parseFloat(document.querySelector('.front h1').style.fontSize)||54;
-  c1.font=`${fs}px "Great Vibes"`;spans.forEach((s,i)=>c1.fillText(s.textContent,PW/2,30+fs*.92*(i+1)+i*2));
-  const ov=$('oval').cloneNode(true);ov.setAttribute('xmlns','http://www.w3.org/2000/svg');ov.setAttribute('width',220);ov.setAttribute('height',275);
-  const svg=ov.outerHTML.replace(/var\(--scallop\)/g,sca).replace(/var\(--accent\)/g,acc);
-  const ovImg=await loadImg(URL.createObjectURL(new Blob([svg],{type:'image/svg+xml'})));
-  c1.drawImage(ovImg,40,PH-8-275,220,275);
+  const cov=await coverCanvas(K);
   const [lft,c2]=mkc();rr(c2,0,0,PW,PH,8);c2.clip();c2.fillStyle='#fffdfa';c2.fillRect(0,0,PW,PH);
   c2.save();rr(c2,14,14,PW-28,PH-28,6);c2.clip();c2.globalAlpha=.7;c2.fillStyle=c2.createPattern(patImg,'repeat');c2.fillRect(0,0,PW,PH);c2.restore();
   c2.fillStyle=sca;c2.beginPath();c2.arc(PW/2,PH/2,81,0,6.2832);c2.fill();c2.fillStyle='#fffdfa';c2.beginPath();c2.arc(PW/2,PH/2,75,0,6.2832);c2.fill();
