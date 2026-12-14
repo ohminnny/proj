@@ -680,10 +680,10 @@ async function makeInside(K=2.5){
   else{branch(b,-4,-2,.62,90,gk,acc,bc);branch(b,PW+4,-2,Math.PI-.62,90,gk,acc,bc);branch(b,-4,PH+2,-.62,90,gk,acc,bc);branch(b,PW+4,PH+2,Math.PI+.62,90,gk,acc,bc)}
   b.fillStyle=acc;b.textAlign='center';b.font='38px "Great Vibes"';b.fillText(S.greet,PW/2,d===0?66:84);
   if(d!==0&&d!==3)rule(b,100);
-  b.font='21px Gaegu';const lines=wrapText(b,S.letter,d===0?PW-56:PW-76).slice(0,d===0?11:8),total=lines.join('').length||1;
+  b.font='21px Gaegu';const lines=wrapText(b,S.letter,d===0?PW-56:PW-76).slice(0,d===0?10:8),total=lines.join('').length||1;
   const [pg,c4]=mkc();
   function right(p,a){c4.setTransform(K,0,0,K,0,0);c4.clearRect(0,0,PW,PH);c4.drawImage(base,0,0,PW,PH);
-    c4.fillStyle=ink;c4.font='21px Gaegu';c4.textAlign='left';let n=Math.floor(p*total+.0001),y=d===0?88:138;
+    c4.fillStyle=ink;c4.font='21px Gaegu';c4.textAlign='left';let n=Math.floor(p*total+.0001),y=d===0?106:138;
     for(const t of lines){if(n<=0)break;const w=c4.measureText(t).width,x=d===0?28:(PW-w)/2;c4.fillText(t.slice(0,n),x,y);n-=t.length;y+=25.6}
     if(a>0){c4.globalAlpha=a;c4.fillStyle=acc;c4.font='30px "Great Vibes"';c4.textAlign=d===0?'right':'center';c4.fillText(S.signed,d===0?PW-28:PW/2,PH-(d===0?30:d===1?46:62));c4.globalAlpha=1}
     return pg}
