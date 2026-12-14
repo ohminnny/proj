@@ -137,12 +137,12 @@ body.preview .stage{height:80vh}
       </div><div class="step" data-s="2"><label>Picture inside</label><div class="opts" id="pics"></div>
       <label>Shape</label><div class="opts" id="shapes"></div>
       <label>Edge</label><div class="opts" id="edges"></div>
-      </div><div class="step" data-s="3"><label>Greeting <small id="cG">0/22</small></label>
+      </div><div class="step" data-s="3"><label>Title <small id="cG">0/22</small></label>
       <input type="text" id="iGreet" maxlength="22" value="Dear Friends">
-      <label>Your letter <small id="cL">0/320</small></label>
+      <label>Your message <small id="cL">0/320</small></label>
       <textarea id="iLetter" rows="4" maxlength="320" placeholder="A wish, a memory, a thank-you for this year…">Wishing you a cozy, candle-lit season, hot cocoa in both hands, and a year ahead as kind as you've been to me.</textarea>
-      <label>Signed <small>up to 24</small></label>
-      <input type="text" id="iSigned" maxlength="24" value="With love, Mia">
+      <label>Sign off <small>up to 24</small></label>
+      <input type="text" id="iSigned" maxlength="24" value="With love, Your name">
       <div class="row"><button class="pill" id="bReset">start over</button><button class="pill hot" id="bCopy">copy message</button></div>
       <div class="copybox" id="copybox"><textarea id="copyArea" rows="4" readonly></textarea></div>
       </div>
@@ -268,7 +268,7 @@ const OCCS={
  Thanks:{label:'Thank You',title:'Thank You',theme:1,badge:'With thanks',kind:'petals',greet:'Dear Friend',letter:"I'm so grateful for your kindness, and for every small thing you do that makes a big difference. Thank you, truly.",pics:['Bouquet','Sunrise']},
  Custom:{label:'Custom',title:'Hello',theme:0,badge:'Thinking of you',kind:'petals',greet:'Dear You',letter:"Just a little note to say you're on my mind. I hope your day is bright.",pics:['Sunrise','Bouquet','Hearts']}
 };
-const DEF={occ:'Christmas',title:OCCS.Christmas.title,theme:0,pat:0,pic:0,shape:0,edge:1,greet:OCCS.Christmas.greet,letter:OCCS.Christmas.letter,signed:'With love, Mia'};
+const DEF={occ:'Christmas',title:OCCS.Christmas.title,theme:0,pat:0,pic:0,shape:0,edge:1,greet:OCCS.Christmas.greet,letter:OCCS.Christmas.letter,signed:'With love, Your name'};
 let S=Object.assign({},DEF);
 
 /* ---------- shapes ---------- */
