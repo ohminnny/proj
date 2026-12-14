@@ -83,6 +83,10 @@ body.preview .stage{height:80vh}
 .thumbimg{width:100%;height:100%;object-fit:cover;display:block}
 .plus{display:flex;align-items:center;justify-content:center;width:100%;height:100%;font-size:22px;color:#b98aa3}
 .padhint{text-align:center;font-size:15px;opacity:.7;margin:6px 0 0}#ppad{cursor:grab}#ppad:active{cursor:grabbing}#zoom{width:70%;accent-color:var(--accent)}
+.stepbar{display:flex;gap:6px;margin:2px 0 4px}.stepbar button{flex:1;border:0;background:none;padding:0;font-family:inherit;font-size:13px;color:#8a6a79;cursor:pointer;text-align:center}
+.stepbar button i{display:block;height:5px;border-radius:5px;background:#e4d6dd;margin-bottom:3px;transition:background .3s}.stepbar button[aria-current=step]{color:var(--accent);font-weight:700}.stepbar button[aria-current=step] i,.stepbar button.done i{background:var(--accent)}
+.step{display:none}.step.on{display:block;animation:sIn .3s}@keyframes sIn{from{opacity:0;transform:translateX(10px)}to{opacity:1;transform:none}}
+.nav{display:flex;justify-content:space-between;gap:10px;margin-top:16px}.nav .pill{flex:1;padding:9px}.nav .pill[hidden]{display:none}
 .chips{display:flex;flex-wrap:wrap;gap:6px}.chips .pill{padding:4px 12px}.chips .pill[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:700}
 @media(max-width:900px){.panel{flex-basis:100%;max-width:420px}.stage{height:470px;flex-basis:100%}}
 @media(prefers-reduced-motion:reduce){.book,.cover{transition-duration:.01s}}
@@ -118,22 +122,22 @@ body.preview .stage{height:80vh}
         </div>
         <div class="hint" id="hint">click the card to open</div>
         <div class="controls">
-          <button class="ib" id="bClose" aria-label="Close the card" title="Close the card"><svg class="ix" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" stroke="#fff" stroke-width="3.6" stroke-linecap="round"/></svg><svg class="ie" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M1.8 12S5.8 5 12 5s10.2 7 10.2 7-4 7-10.2 7S1.8 12 1.8 12z"/><circle cx="12" cy="12" r="3.2"/></svg></button>
-          <button class="ib" id="bDl" aria-label="Download the card" title="Download the card" hidden><svg viewBox="0 0 24 24"><path d="M12 4v10M7.5 10.5L12 15l4.5-4.5M5.5 19h13" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg></button>
+          <button class="ib" id="bDl" aria-label="Download the card" title="Download the card"><svg viewBox="0 0 24 24"><path d="M12 4v10M7.5 10.5L12 15l4.5-4.5M5.5 19h13" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg></button>
         </div>
       </div>
     </div>
 
     <div class="panel" id="panel">
       <h2>Make your card</h2>
-      <label>Occasion</label><div class="chips" id="occs"></div>
+      <div class="stepbar" id="stepbar"></div>
+      <div class="step" data-s="0"><label>Occasion</label><div class="chips" id="occs"></div>
       <label>Cover title <small id="cT">0/26</small></label><input type="text" id="iTitle" maxlength="26">
-      <label>Colors</label><div class="opts" id="colors"></div>
+      </div><div class="step" data-s="1"><label>Colors</label><div class="opts" id="colors"></div>
       <label>Pattern</label><div class="opts" id="patterns"></div>
-      <label>Picture inside</label><div class="opts" id="pics"></div>
+      </div><div class="step" data-s="2"><label>Picture inside</label><div class="opts" id="pics"></div>
       <label>Shape</label><div class="opts" id="shapes"></div>
       <label>Edge</label><div class="opts" id="edges"></div>
-      <label>Greeting <small id="cG">0/22</small></label>
+      </div><div class="step" data-s="3"><label>Greeting <small id="cG">0/22</small></label>
       <input type="text" id="iGreet" maxlength="22" value="Dear Friends">
       <label>Your letter <small id="cL">0/320</small></label>
       <textarea id="iLetter" rows="4" maxlength="320" placeholder="A wish, a memory, a thank-you for this year…">Wishing you a cozy, candle-lit season, hot cocoa in both hands, and a year ahead as kind as you've been to me.</textarea>
@@ -141,6 +145,8 @@ body.preview .stage{height:80vh}
       <input type="text" id="iSigned" maxlength="24" value="With love, Mia">
       <div class="row"><button class="pill" id="bReset">start over</button><button class="pill hot" id="bCopy">copy message</button></div>
       <div class="copybox" id="copybox"><textarea id="copyArea" rows="4" readonly></textarea></div>
+      </div>
+      <div class="nav"><button class="pill" id="bBack">‹ back</button><button class="pill hot" id="bNext">next ›</button></div>
     </div>
   </div>
 </div>
@@ -161,6 +167,7 @@ body.preview .stage{height:80vh}
   <div class="row"><button class="pill" id="pCancel">cancel</button><button class="pill hot" id="pUse">use photo</button></div>
 </div></div>
 <input type="file" id="fileIn" accept="image/*" hidden>
+<div class="modal" id="saveModal"><div class="sheet"><h3>Your card</h3><img id="saveImg" alt="Your finished card" style="width:100%;border-radius:10px;display:block"><p class="padhint">Press and hold (or right-click) the image to save it.</p><div class="row"><button class="pill hot" id="sClose">done</button></div></div></div>
 <div class="toast" id="toast"></div>
 
 <script>
@@ -348,10 +355,9 @@ $('bReset').onclick=()=>{S=Object.assign({},DEF);buildPics();$('iLetter').value=
 
 /* ---------- open / close / preview ---------- */
 const book=$('book');let isOpen=false;
-function setOpen(v){isOpen=v;book.classList.toggle('open',v);$('hint').textContent=v?'':'click the card to open';const b=$('bClose'),t=v?'Close the card':'Open the card';b.classList.toggle('closed',!v);b.setAttribute('aria-label',t);b.title=t}
+function setOpen(v){isOpen=v;book.classList.toggle('open',v);$('hint').textContent=v?'':'click the card to open';}
 book.onclick=()=>setOpen(!isOpen);
 book.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();setOpen(!isOpen)}};
-$('bClose').onclick=()=>setOpen(!isOpen);
 
 /* ---------- copy ---------- */
 function toast(m){const t=$('toast');t.textContent=m;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2200)}
@@ -514,11 +520,29 @@ async function renderCard(){
   return new Promise((res,rej)=>cv.toBlob(b=>b?res(b):rej(new Error('render failed')),'image/png'));
 }
 let dlApi=null;
-if(window.claude&&claude.use)claude.use('downloads').then(d=>{if(d){dlApi=d;$('bDl').hidden=false}}).catch(()=>{});
+if(window.claude&&claude.use)claude.use('downloads').then(d=>{if(d)dlApi=d}).catch(()=>{});
+let lastUrl=null;
+function showSave(blob){if(lastUrl)URL.revokeObjectURL(lastUrl);lastUrl=URL.createObjectURL(blob);$('saveImg').src=lastUrl;$('saveModal').classList.add('show')}
 $('bDl').onclick=async()=>{
-  try{const blob=await renderCard();await dlApi.save({filename:(S.title||'card').replace(/[^\w]+/g,'-').toLowerCase()+'-card.png',data:blob});toast('card saved ✦')}
-  catch(e){toast("couldn't save the card")}
+  let blob;try{blob=await renderCard()}catch(e){toast("couldn't make the card image");return}
+  if(dlApi){
+    try{await dlApi.save({filename:(S.title||'card').replace(/[^\w]+/g,'-').toLowerCase()+'-card.png',data:blob});toast('card saved ✦');return}
+    catch(e){if(/cancel|declin|abort|denied/i.test(String(e&&(e.code||e.message||e))))return}
+  }
+  showSave(blob);
 };
+$('sClose').onclick=()=>$('saveModal').classList.remove('show');
+$('saveModal').onclick=e=>{if(e.target.id==='saveModal')$('saveModal').classList.remove('show')};
+/* ---------- steps ---------- */
+const STEPS=['Occasion','Colors','Picture','Note'];let step=0;
+const sb=$('stepbar');STEPS.forEach((n,i)=>{const b=document.createElement('button');b.type='button';b.innerHTML=`<i></i>${i+1}. ${n}`;b.onclick=()=>goStep(i);sb.appendChild(b)});
+function goStep(i){step=Math.max(0,Math.min(STEPS.length-1,i));
+  document.querySelectorAll('.step').forEach(s=>s.classList.toggle('on',+s.dataset.s===step));
+  [...sb.children].forEach((b,k)=>{b.classList.toggle('done',k<step);k===step?b.setAttribute('aria-current','step'):b.removeAttribute('aria-current')});
+  $('bBack').hidden=step===0;$('bNext').hidden=step===STEPS.length-1;
+  if(step===2||step===1){} }
+$('bBack').onclick=()=>goStep(step-1);$('bNext').onclick=()=>goStep(step+1);
+goStep(0);
 
 dotsInit();buildPics();setOpen(false);apply();refreshCustomThumbs();fit();
 </script>
