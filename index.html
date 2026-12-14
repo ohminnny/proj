@@ -674,8 +674,7 @@ async function makeInside(K=2.5){
     l.fillStyle=acc;l.textAlign='center';l.font='30px "Great Vibes"';const bl=wrapText(l,badge,120);bl.forEach((t,i)=>l.fillText(t,cx,cy+9-(bl.length-1)*15+i*30))}
   /* right page base (no message text) */
   const [base,b]=mkc();rr(b,0,0,PW,PH,8);b.clip();b.fillStyle=paper;b.fillRect(0,0,PW,PH);
-  if(d===0){b.globalAlpha=.55;b.fillStyle=b.createPattern(patImg,'repeat');b.fillRect(0,0,PW,16);b.save();b.translate(0,PH-16);b.fillRect(0,0,PW,16);b.restore();b.globalAlpha=1;
-    const dc=S.occ==='Christmas'?'#3f7d4f':acc;[[18,64],[255,92],[40,200],[262,250],[24,318],[250,360],[150,395]].forEach(([x,y])=>{b.fillStyle=dc;b.beginPath();b.arc(x+3.5,y+3.5,3.5,0,6.2832);b.fill()})}
+  if(d===0){b.globalAlpha=.55;b.fillStyle=b.createPattern(patImg,'repeat');b.fillRect(0,0,PW,16);b.save();b.translate(0,PH-16);b.fillRect(0,0,PW,16);b.restore();b.globalAlpha=1}
   else if(d===1)frame(b);
   else if(d===3){}
   else{branch(b,-4,-2,.62,90,gk,acc,bc);branch(b,PW+4,-2,Math.PI-.62,90,gk,acc,bc);branch(b,-4,PH+2,-.62,90,gk,acc,bc);branch(b,PW+4,PH+2,Math.PI+.62,90,gk,acc,bc)}
