@@ -88,7 +88,7 @@ body.preview .stage{height:80vh}
 .stepbar button i{display:block;height:5px;border-radius:5px;background:#ddd8d2;margin-bottom:3px;transition:background .3s}.stepbar button[aria-current=step]{color:var(--accent);font-weight:700}.stepbar button[aria-current=step] i,.stepbar button.done i{background:var(--accent)}
 .step{display:none}.step.on{display:block;animation:sIn .3s}@keyframes sIn{from{opacity:0;transform:translateX(10px)}to{opacity:1;transform:none}}
 .nav{display:flex;justify-content:space-between;gap:10px;margin-top:16px}.nav .pill{flex:1;padding:9px}.nav .pill[hidden]{display:none}
-.vwrap{display:flex;justify-content:center}.vwrap canvas,.vwrap video{width:100%;max-width:260px;aspect-ratio:9/16;border-radius:14px;background:#000;display:block}.vbar{height:6px;border-radius:6px;background:#eadde3;margin:10px auto 0;max-width:260px;overflow:hidden}.vbar i{display:block;height:100%;width:0;background:var(--accent)}
+.vwrap{display:flex;justify-content:center}.vwrap canvas,.vwrap video,.vwrap img{width:100%;max-width:260px;aspect-ratio:9/16;border-radius:14px;background:#e8e4de;display:block}.vbar{height:6px;border-radius:6px;background:#eadde3;margin:10px auto 0;max-width:260px;overflow:hidden}.vbar i{display:block;height:100%;width:0;background:var(--accent)}
 .front h1,.front .oval{display:none}.covercv{position:absolute;inset:0;width:100%;height:100%;display:block}
 [hidden]{display:none!important}
 .crow{display:flex;align-items:center;gap:8px;margin:6px 0}.crow span{width:80px;font-size:14px}.crow input[type=color]{width:40px;height:30px;padding:0;border:1.5px solid #cdc7c0;border-radius:8px;background:#fff;cursor:pointer}.crow input[type=text]{width:96px}.cust:empty{display:none}.cust[hidden]{display:none!important}
@@ -124,6 +124,7 @@ body.preview .stage{height:80vh}
         <div class="controls">
           <button class="ib" id="bDl" aria-label="Download the card" title="Download the card"><svg viewBox="0 0 24 24"><path d="M12 4v10M7.5 10.5L12 15l4.5-4.5M5.5 19h13" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg></button>
           <button class="ib" id="bVid" aria-label="Make a video of the card" title="Make a video of the card" hidden><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="12.5" height="12" rx="3"/><path d="M15.5 11l5-3v8l-5-3z"/></svg></button>
+          <button class="ib" id="bGif" aria-label="Save as an animated GIF" title="Save as an animated GIF"><svg viewBox="0 0 24 24"><text x="12" y="15.5" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-weight="800" font-size="9.5" fill="#fff">GIF</text><rect x="2.5" y="5.5" width="19" height="13" rx="3.5" fill="none" stroke="#fff" stroke-width="2"/></svg></button>
         </div>
       </div>
     </div>
@@ -709,20 +710,13 @@ async function makePages(){
 }
 const clamp=(x,a=0,b=1)=>Math.max(a,Math.min(b,x)),ease=x=>x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2;
 let vidAbort=false;
-async function makeVideo(onProgress){
-  const P=await makePages(),cv=document.createElement('canvas');cv.width=VW;cv.height=VH;const c=cv.getContext('2d');c.imageSmoothingQuality='high';
-  const kind=OCCS[S.occ].kind,fl=Array.from({length:70},()=>({x:Math.random()*VW,y:Math.random()*VH,r:2+Math.random()*4,v:60+Math.random()*90,d:Math.random()*6.28,c:Math.floor(Math.random()*5)}));
-  const mimes=['video/mp4;codecs=avc1.42E01E','video/mp4','video/webm;codecs=vp9','video/webm;codecs=vp8','video/webm'],mime=mimes.find(m=>MediaRecorder.isTypeSupported(m))||'';
-  const rec=new MediaRecorder(cv.captureStream(30),mime?{mimeType:mime,videoBitsPerSecond:5e6}:{videoBitsPerSecond:5e6}),chunks=[];
-  rec.ondataavailable=e=>e.data.size&&chunks.push(e.data);
-  const done=new Promise(res=>rec.onstop=()=>res(new Blob(chunks,{type:(mime||'video/webm').split(';')[0]})));
-  const PW=300,PH=420;let t0=null,last=0;
-  function frame(now){
-    if(vidAbort){rec.state!=='inactive'&&rec.stop();return}
-    if(t0===null)t0=now;const t=(now-t0)/1000,dt=Math.min(.1,t-last);last=t;
-    const g=c.createLinearGradient(0,0,0,VH);g.addColorStop(0,P.b1);g.addColorStop(1,P.b2);c.fillStyle=g;c.fillRect(0,0,VW,VH);
+function makeRenderer(P,vw=VW,vh=VH){
+  const kind=OCCS[S.occ].kind,fl=Array.from({length:70},()=>({x:Math.random()*vw,y:Math.random()*vh,r:2+Math.random()*4,v:60+Math.random()*90,d:Math.random()*6.28,c:Math.floor(Math.random()*5)}));
+  const PW=300,PH=420;
+  return function draw(c,t,dt){
+    const g=c.createLinearGradient(0,0,0,vh);g.addColorStop(0,P.b1);g.addColorStop(1,P.b2);c.fillStyle=g;c.fillRect(0,0,vw,vh);
     const e=ease(clamp((t-1.3)/1.5)),s=2.2-1.12*e+(1-ease(clamp(t/.9)))*.1,cx=150*(1-e),ang=e*Math.PI;
-    c.save();c.globalAlpha=ease(clamp(t/.5));c.translate(VW/2,VH/2-20);c.scale(s,s);c.translate(-cx,-PH/2);
+    c.save();c.globalAlpha=ease(clamp(t/.5));c.translate(vw/2,vh/2-20);c.scale(s,s);c.translate(-cx,-PH/2);
     const typed=clamp((t-3.1)/2.6),sg=clamp((t-5.8)/.7);
     c.shadowColor='rgba(60,80,110,.3)';c.shadowBlur=26;c.shadowOffsetY=10;
     c.drawImage(P.right(typed,sg),0,0,PW,PH);c.shadowColor='transparent';
@@ -731,17 +725,118 @@ async function makeVideo(onProgress){
     else{c.drawImage(P.lft,PW*co,0,-PW*co,PH)}
     c.fillStyle=`rgba(0,0,0,${.14*Math.sin(ang)})`;if(co>=0)c.fillRect(0,0,PW*co,PH);else c.fillRect(PW*co,0,-PW*co,PH);
     c.restore();
-    for(const f of fl){f.y+=f.v*dt;f.d+=dt*1.2;f.x+=Math.sin(f.d)*30*dt;if(f.y>VH+10){f.y=-10;f.x=Math.random()*VW}
+    for(const f of fl){f.y+=f.v*dt;f.d+=dt*1.2;f.x+=Math.sin(f.d)*30*dt;if(f.y>vh+10){f.y=-10;f.x=Math.random()*vw}
       if(kind==='snow'){c.fillStyle='rgba(255,255,255,.9)';c.beginPath();c.arc(f.x,f.y,f.r,0,6.283);c.fill()}
       else if(kind==='confetti'||kind==='festive'){c.save();c.translate(f.x,f.y);c.rotate(f.d*3);c.fillStyle=(kind==='festive'?FC:CC)[f.c];c.fillRect(-f.r*1.3,-f.r*.6,f.r*2.6,f.r*1.2);c.restore()}
       else if(kind==='hearts'){c.fillStyle=f.c%2?'rgba(224,87,126,.55)':'rgba(244,165,186,.75)';c.font=(f.r*5+8)+'px sans-serif';c.fillText('♥',f.x,f.y)}
-      else{c.save();c.translate(f.x,f.y);c.rotate(f.d*2);c.fillStyle=f.c%2?'rgba(246,166,189,.7)':'rgba(255,255,255,.85)';c.beginPath();c.ellipse(0,0,f.r*1.6,f.r*.9,0,0,6.283);c.fill();c.restore()}}
+      else{c.save();c.translate(f.x,f.y);c.rotate(f.d*2);c.fillStyle=f.c%2?'rgba(200,190,180,.7)':'rgba(255,255,255,.85)';c.beginPath();c.ellipse(0,0,f.r*1.6,f.r*.9,0,0,6.283);c.fill();c.restore()}}
+  }
+}
+async function makeVideo(onProgress){
+  const P=await makePages(),cv=document.createElement('canvas');cv.width=VW;cv.height=VH;const c=cv.getContext('2d');c.imageSmoothingQuality='high';
+  const draw=makeRenderer(P);
+  const mimes=['video/mp4;codecs=avc1.42E01E','video/mp4','video/webm;codecs=vp9','video/webm;codecs=vp8','video/webm'],mime=mimes.find(m=>MediaRecorder.isTypeSupported(m))||'';
+  /* paint a real first frame and put the canvas on screen BEFORE capturing (avoids black frames on Safari / iOS) */
+  draw(c,0,0);onProgress&&onProgress(0,cv);
+  await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
+  const rec=new MediaRecorder(cv.captureStream(30),mime?{mimeType:mime,videoBitsPerSecond:5e6}:{videoBitsPerSecond:5e6}),chunks=[];
+  rec.ondataavailable=e=>e.data.size&&chunks.push(e.data);
+  const done=new Promise(res=>rec.onstop=()=>res(new Blob(chunks,{type:(mime||'video/webm').split(';')[0]})));
+  let t0=null,last=0;
+  function frame(now){
+    if(vidAbort){rec.state!=='inactive'&&rec.stop();return}
+    if(t0===null)t0=now;const t=(now-t0)/1000,dt=Math.min(.1,t-last);last=t;
+    draw(c,t,dt);
     onProgress&&onProgress(t/VT,cv);
-    if(t>=VT){rec.stop();return}
+    if(t>=VT){setTimeout(()=>rec.state!=='inactive'&&rec.stop(),150);return}
     requestAnimationFrame(frame);
   }
-  rec.start();requestAnimationFrame(frame);
+  rec.start(250);requestAnimationFrame(frame);
   return done;
+}
+
+/* ---------- GIF export (own encoder, no libraries) ---------- */
+function gifPalette(samples){ /* samples: array of Uint8ClampedArray RGBA -> 255 colours (index 0 stays transparent) */
+  const hist=new Uint32Array(32768);
+  for(const d of samples)for(let i=0;i<d.length;i+=28){hist[((d[i]>>3)<<10)|((d[i+1]>>3)<<5)|(d[i+2]>>3)]++}
+  let cols=[];for(let k=0;k<32768;k++)if(hist[k])cols.push(k);
+  const comp=(k,ch)=>ch===0?(k>>10):ch===1?((k>>5)&31):(k&31);
+  let boxes=[cols];
+  while(boxes.length<255){
+    let bi=-1,bs=0,bch=0;
+    boxes.forEach((bx,i)=>{if(bx.length<2)return;for(let ch=0;ch<3;ch++){let mn=31,mx=0;for(const k of bx){const v=comp(k,ch);if(v<mn)mn=v;if(v>mx)mx=v}const sp=(mx-mn)*(bx.length>1?Math.log2(bx.length+1)+1:1);if(sp>bs){bs=sp;bi=i;bch=ch}}});
+    if(bi<0)break;const bx=boxes[bi];bx.sort((x,y)=>comp(x,bch)-comp(y,bch));
+    let tot=0;for(const k of bx)tot+=hist[k];let acc=0,cut=1;for(let i=0;i<bx.length;i++){acc+=hist[bx[i]];if(acc>=tot/2){cut=Math.max(1,Math.min(bx.length-1,i+1));break}}
+    boxes.splice(bi,1,bx.slice(0,cut),bx.slice(cut));
+  }
+  const pal=new Uint8Array(256*3);
+  boxes.forEach((bx,i)=>{let r=0,g=0,b=0,n=0;for(const k of bx){const w=hist[k];r+=(k>>10)*w;g+=((k>>5)&31)*w;b+=(k&31)*w;n+=w}const o=(i+1)*3;pal[o]=Math.round(r/n*8+4);pal[o+1]=Math.round(g/n*8+4);pal[o+2]=Math.round(b/n*8+4)});
+  return{pal,count:boxes.length+1};
+}
+function gifIndexer(pal,count){
+  const cache=new Int16Array(32768).fill(-1),B=[0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5];
+  return function(d,w,h,out){
+    for(let y=0,p=0;y<h;y++)for(let x=0;x<w;x++,p++){
+      const o=p*4,t=(B[(y&3)*4+(x&3)]-7.5)*1.1,
+        r=Math.max(0,Math.min(255,d[o]+t))>>3,g=Math.max(0,Math.min(255,d[o+1]+t))>>3,b=Math.max(0,Math.min(255,d[o+2]+t))>>3,k=(r<<10)|(g<<5)|b;
+      let v=cache[k];
+      if(v<0){let best=1e9;v=1;const rr=r*8+4,gg=g*8+4,bb=b*8+4;for(let i=1;i<count;i++){const q=i*3,dr=pal[q]-rr,dg=pal[q+1]-gg,db=pal[q+2]-bb,dd=dr*dr+dg*dg+db*db;if(dd<best){best=dd;v=i}}cache[k]=v}
+      out[p]=v}
+  };
+}
+function gifLZW(idx,minCode,push){
+  const clear=1<<minCode,eoi=clear+1;let size=minCode+1,next=eoi+1;const dict=new Map();
+  let cur=0,bits=0;const buf=[];
+  const flush=()=>{while(buf.length>=255){push(255,buf.splice(0,255))}};
+  const put=c=>{cur|=c<<bits;bits+=size;while(bits>=8){buf.push(cur&255);cur>>>=8;bits-=8}if(buf.length>=255)flush()};
+  put(clear);let pre=idx[0];
+  for(let i=1;i<idx.length;i++){
+    const k=idx[i],key=(pre<<8)|k,v=dict.get(key);
+    if(v!==undefined){pre=v;continue}
+    put(pre);
+    if(next>=(1<<size)&&size<12)size++;
+    if(next<4096){dict.set(key,next++)}else{put(clear);dict.clear();next=eoi+1;size=minCode+1}
+    pre=k;
+  }
+  put(pre);if(next>=(1<<size)&&size<12)size++;put(eoi);
+  if(bits>0)buf.push(cur&255);
+  while(buf.length){const n=Math.min(255,buf.length);push(n,buf.splice(0,n))}
+}
+async function makeGif(onProgress){
+  const GW=360,GH=640,FPS=10,N=Math.round(VT*FPS)+1;
+  const P=await makePages(),big=document.createElement('canvas');big.width=VW;big.height=VH;const bc=big.getContext('2d');
+  const sm=document.createElement('canvas');sm.width=GW;sm.height=GH;const sc=sm.getContext('2d',{willReadFrequently:true});sc.imageSmoothingQuality='high';
+  const grab=()=>{sc.drawImage(big,0,0,GW,GH);return sc.getImageData(0,0,GW,GH).data};
+  /* pass 1: build one shared palette from a few frames */
+  let rd=makeRenderer(P);const samples=[];
+  for(const t of [0,1.6,2.4,3.4,4.6,5.8,7.2]){rd(bc,t,0);samples.push(new Uint8ClampedArray(grab()))}
+  const {pal,count}=gifPalette(samples),index=gifIndexer(pal,count);
+  /* pass 2: render every frame, keep only what changed */
+  rd=makeRenderer(P);
+  const out=[];const u16=n=>[n&255,(n>>8)&255];
+  out.push(new Uint8Array([...'GIF89a'].map(ch=>ch.charCodeAt(0))));
+  out.push(new Uint8Array([...u16(GW),...u16(GH),0xF7,0,0]));out.push(pal);
+  out.push(new Uint8Array([0x21,0xFF,0x0B,...[...'NETSCAPE2.0'].map(ch=>ch.charCodeAt(0)),3,1,0,0,0]));
+  let prev=null;const cur=new Uint8Array(GW*GH);
+  for(let i=0;i<N;i++){
+    if(vidAbort)return null;
+    const t=Math.min(VT,i/FPS);rd(bc,t,i?1/FPS:0);index(grab(),GW,GH,cur);
+    let x0=0,y0=0,x1=GW-1,y1=GH-1;
+    if(prev){x0=GW;y0=GH;x1=-1;y1=-1;for(let y=0,p=0;y<GH;y++)for(let x=0;x<GW;x++,p++)if(cur[p]!==prev[p]){if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}
+      if(x1<0){x0=y0=0;x1=y1=0}}
+    const w=x1-x0+1,h=y1-y0+1,px=new Uint8Array(w*h);
+    for(let y=0;y<h;y++)for(let x=0;x<w;x++){const p=(y0+y)*GW+x0+x;px[y*w+x]=prev&&cur[p]===prev[p]?0:cur[p]}
+    const delay=i===N-1?180:Math.round(100/FPS);
+    out.push(new Uint8Array([0x21,0xF9,4,(1<<2)|1,...u16(delay),0,0]));
+    out.push(new Uint8Array([0x2C,...u16(x0),...u16(y0),...u16(w),...u16(h),0,8]));
+    gifLZW(px,8,(n,arr)=>{out.push(new Uint8Array([n,...arr]))});
+    out.push(new Uint8Array([0]));
+    prev=prev||new Uint8Array(GW*GH);prev.set(cur);
+    onProgress&&onProgress(i/(N-1));
+    if(i%2===1)await new Promise(r=>setTimeout(r,0));
+  }
+  out.push(new Uint8Array([0x3B]));
+  return new Blob(out,{type:'image/gif'});
 }
 let vidBlob=null,vidUrl=null;
 function vidReset(){vidAbort=true;$('vidModal').classList.remove('show')}
@@ -749,21 +844,34 @@ $('vClose').onclick=vidReset;
 $('vidModal').onclick=e=>{if(e.target.id==='vidModal')vidReset()};
 $('bVid').onclick=async()=>{
   vidAbort=false;vidBlob=null;const wrap=$('vWrap');wrap.innerHTML='';
-  $('vTitle').textContent='Making your video…';$('vHint').textContent='Keep this tab open for a few seconds.';$('vSave').hidden=true;$('vBar').style.display='';$('vBar').firstChild.style.width='0';
+  $('vTitle').textContent='Making your video…';$('vHint').textContent='Keep this tab open for a few seconds.';$('vSave').hidden=true;$('vSave').textContent='save video';$('vBar').style.display='';$('vBar').firstChild.style.width='0';
   $('vidModal').classList.add('show');
   try{
     const blob=await makeVideo((p,cv)=>{if(!wrap.firstChild)wrap.appendChild(cv);$('vBar').firstChild.style.width=Math.round(clamp(p)*100)+'%'});
     if(vidAbort)return;
     vidBlob=blob;if(vidUrl)URL.revokeObjectURL(vidUrl);vidUrl=URL.createObjectURL(blob);
-    wrap.innerHTML='';const v=document.createElement('video');v.src=vidUrl;v.controls=true;v.loop=true;v.muted=true;v.autoplay=true;v.playsInline=true;wrap.appendChild(v);
+    wrap.innerHTML='';const v=document.createElement('video');v.src=vidUrl;v.controls=true;v.loop=true;v.muted=true;v.autoplay=true;v.playsInline=true;v.setAttribute('playsinline','');v.setAttribute('muted','');v.preload='auto';wrap.appendChild(v);v.addEventListener('loadedmetadata',()=>{try{v.currentTime=.01}catch(e){}});v.load();v.play().catch(()=>{});
     $('vTitle').textContent='Your video';$('vBar').style.display='none';$('vSave').hidden=false;
     $('vHint').textContent=dlApi?'Tap “save video” to keep it.':'Press and hold the video (or use its ⋯ menu) to save it.';
   }catch(err){$('vidModal').classList.remove('show');toast("couldn't make the video on this device")}
 };
 $('vSave').onclick=async()=>{
-  if(!vidBlob)return;const ext=vidBlob.type.includes('mp4')?'mp4':'webm';
-  if(dlApi){try{await dlApi.save({filename:(S.title||'card').replace(/[^\w]+/g,'-').toLowerCase()+'-card.'+ext,data:vidBlob});toast('video saved ✦')}catch(e){toast('save was cancelled')}}
+  if(!vidBlob)return;const ext=vidBlob.type.includes('gif')?'gif':vidBlob.type.includes('mp4')?'mp4':'webm';
+  if(dlApi){try{await dlApi.save({filename:(S.title||'card').replace(/[^\w]+/g,'-').toLowerCase()+'-card.'+ext,data:vidBlob});toast((ext==='gif'?'GIF':'video')+' saved ✦')}catch(e){toast('save was cancelled')}}
   else toast('press and hold the video to save it');
+};
+$('bGif').onclick=async()=>{
+  vidAbort=false;vidBlob=null;const wrap=$('vWrap');wrap.innerHTML='';
+  $('vTitle').textContent='Making your GIF…';$('vHint').textContent='Keep this tab open, it takes about 10 seconds.';$('vSave').hidden=true;$('vBar').style.display='';$('vBar').firstChild.style.width='0';
+  $('vidModal').classList.add('show');
+  try{
+    const blob=await makeGif(p=>{$('vBar').firstChild.style.width=Math.round(clamp(p)*100)+'%'});
+    if(vidAbort||!blob)return;
+    vidBlob=blob;if(vidUrl)URL.revokeObjectURL(vidUrl);vidUrl=URL.createObjectURL(blob);
+    wrap.innerHTML='';const im=document.createElement('img');im.src=vidUrl;im.alt='Your animated card';wrap.appendChild(im);
+    $('vTitle').textContent='Your GIF';$('vBar').style.display='none';$('vSave').hidden=false;$('vSave').textContent='save GIF';
+    $('vHint').textContent=dlApi?'Tap “save GIF” to keep it.':'Press and hold the GIF to save it.';
+  }catch(err){console.error(err);$('vidModal').classList.remove('show');toast("couldn't make the GIF on this device")}
 };
 if(window.MediaRecorder&&HTMLCanvasElement.prototype.captureStream)$('bVid').hidden=false;
 
