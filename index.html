@@ -45,7 +45,8 @@
   .emoji{font-size:5.5rem;line-height:1.2;margin:8px 0 0;animation:bob 1.4s ease-in-out infinite}
   @keyframes bob{50%{transform:translateY(-8px) scale(1.05)}}
   .name{font-size:1.7rem;font-weight:800;margin:4px 0}
-  .tag{opacity:.7;margin:0 0 14px}
+  .tag{opacity:.7;margin:0 0 8px}
+  .shop{margin:0 0 14px;font-size:1.05rem}
   .reveal.ssr{animation:pop .5s cubic-bezier(.2,1.6,.4,1),glow 1.4s ease-in-out infinite}
   @keyframes glow{50%{box-shadow:0 0 40px 10px var(--c),0 20px 50px rgba(0,0,0,.4)}}
   .reveal button{font-size:1rem;padding:9px 20px;border-radius:999px;border:0;background:var(--ink);color:#fff;cursor:pointer;margin:0 3px}
@@ -134,6 +135,14 @@
   </section>
 
   <section>
+    <h2>Shops</h2>
+    <div class="stats">Each pull also picks a shop. Remove or add yours.</div>
+    <div class="pool" id="brands"></div>
+    <form id="addBrand"><input id="brandName" placeholder="Shop name" maxlength="30"><button class="ghost" type="submit">Add</button></form>
+    <div class="row" style="margin-top:8px"><button class="ghost" id="resetBrands">Reset shops</button></div>
+  </section>
+
+  <section>
     <h2>Add your own drink</h2>
     <form id="add">
       <input id="addEmoji" placeholder="🧋" maxlength="4" style="max-width:70px;flex:none">
@@ -164,7 +173,8 @@
     ['🍵','Premium Uji matcha','SSR'],['🧋','Tiger-stripe brown sugar boba','SSR'],['⭐','Fresh-brewed signature special','SSR']
   ];
   const KEY='bobaGacha.v1';
-  let state = {pool:DEFAULTS.map(([e,n,r])=>({e,n,r})), history:[], pulls:0, sinceSR:0};
+  const BRANDS=['Chagee','Lay Made','KOI','LiHO','Gong Cha','Playmade','Milksha','Xing Fu Tang','HEYTEA'];
+  let state = {brands:BRANDS.slice(), pool:DEFAULTS.map(([e,n,r])=>({e,n,r})), history:[], pulls:0, sinceSR:0};
   try{const s=JSON.parse(localStorage.getItem(KEY)); if(s&&s.pool&&s.pool.length) state=Object.assign(state,s);}catch(e){}
   const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){}};
 
@@ -209,7 +219,8 @@
   function pull(){
     if(busy) return; busy=true; $('pull').disabled=true;
     const item=pickItem();
-    state.pulls++; state.history.unshift({e:item.e,n:item.n,r:item.r,t:Date.now()});
+    state.pulls++; item.b=state.brands.length?state.brands[Math.floor(Math.random()*state.brands.length)]:'';
+    state.history.unshift({e:item.e,n:item.n,r:item.r,b:item.b,t:Date.now()});
     state.history=state.history.slice(0,50); save();
     const m=$('machine'), cr=$('crank'), cap=$('capsule');
     cap.innerHTML=capsuleSVG(RARITY[item.r].hex);
@@ -224,10 +235,12 @@
     const box=$('reveal');
     box.style.setProperty('--c',R.color.startsWith('var')?R.hex:R.color);
     box.className='reveal'+(item.r==='SSR'?' ssr':'');
-    box.innerHTML=`<span class="rar">${R.label}</span><div class="emoji">${item.e}</div><div class="name"></div><p class="tag">${TAGS[item.r]}</p>
+    box.innerHTML=`<span class="rar">${R.label}</span><div class="emoji">${item.e}</div><div class="name"></div><p class="tag">${TAGS[item.r]}</p><p class="shop">🏪 Get it at <b></b></p>
       <a class="go" id="ok" target="_blank" rel="noopener">📍 Find nearby</a><br><button class="alt" id="again">Pull again</button><button class="alt" id="closeBtn">Close</button>`;
-    $('ok').href='https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(item.n+' bubble tea near me');
+    $('ok').href='https://www.google.com/maps/search/?api=1&query='+encodeURIComponent((item.b||item.n)+' bubble tea near me');
     box.querySelector('.name').textContent=item.n;
+    box.querySelector('.shop b').textContent=item.b||'any shop';
+    if(!item.b) box.querySelector('.shop').style.display='none';
     $('overlay').classList.add('show');
     if(item.r==='SR'||item.r==='SSR') confetti(item.r==='SSR'?60:30);
     $('closeBtn').onclick=close; $('overlay').onclick=e=>{if(e.target===$('overlay'))close()};
@@ -254,7 +267,7 @@
     state.history.forEach(x=>{
       const li=document.createElement('li');
       li.innerHTML=`<span class="chip" style="background:${RARITY[x.r].hex}">${x.r}</span><span style="font-size:1.4rem">${x.e}</span><span></span>`;
-      li.lastChild.textContent=x.n; h.appendChild(li);
+      li.lastChild.textContent=x.n+(x.b?' @ '+x.b:''); h.appendChild(li);
     });
     const p=$('pool'); p.innerHTML='';
     state.pool.forEach((x,i)=>{
@@ -264,11 +277,20 @@
       d.onclick=()=>{ if(state.pool.length>1){state.pool.splice(i,1);save();render();} };
       s.appendChild(d); p.appendChild(s);
     });
+    const bp=$('brands'); bp.innerHTML='';
+    state.brands.forEach((x,i)=>{
+      const s=document.createElement('span'); s.textContent=x+' ';
+      const d=document.createElement('a'); d.textContent='×'; d.style.cursor='pointer';
+      d.onclick=()=>{state.brands.splice(i,1);save();render()};
+      s.appendChild(d); bp.appendChild(s);
+    });
     $('stats').textContent=`Total pulls: ${state.pulls} · Next guaranteed SR+ in ${Math.max(1,10-state.sinceSR)} pull${10-state.sinceSR===1?'':'s'}`;
   }
 
   $('pull').onclick=pull;
   $('crank').style.cursor='pointer'; $('crank').onclick=pull;
+  $('addBrand').onsubmit=ev=>{ev.preventDefault();const v=$('brandName').value.trim();if(!v)return;state.brands.push(v);save();$('brandName').value='';render()};
+  $('resetBrands').onclick=()=>{state.brands=BRANDS.slice();save();render()};
   $('clear').onclick=()=>{state.history=[];save();render()};
   $('reset').onclick=()=>{state.pool=DEFAULTS.map(([e,n,r])=>({e,n,r}));save();render()};
   $('add').onsubmit=ev=>{
