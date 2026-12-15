@@ -17,14 +17,17 @@
   h1{margin:6px 0 2px;font-size:1.7rem;letter-spacing:.5px}
   .sub{margin:0 0 14px;opacity:.7;font-size:.95rem}
   .stage{position:relative;width:min(340px,92vw)}
-  svg{width:100%;height:auto;display:block;overflow:visible}
+  #machine{width:100%;height:auto;display:block;filter:drop-shadow(0 12px 14px rgba(150,90,30,.25));user-select:none}
+  .hot{position:absolute;left:55.9%;top:69.8%;width:16%;height:7%;transform:translate(-50%,-50%);background:transparent;border:0;cursor:pointer;border-radius:12px}
+  .hot.spin{animation:wig 1.2s ease-in-out}
+  @keyframes wig{20%{transform:translate(-50%,-50%) rotate(-20deg)}40%{transform:translate(-50%,-50%) rotate(20deg)}60%{transform:translate(-50%,-50%) rotate(-20deg)}}
   .shake{animation:shake .5s linear 3}
   @keyframes shake{0%,100%{transform:translate(0)}20%{transform:translate(-5px,2px) rotate(-1deg)}
     40%{transform:translate(5px,-2px) rotate(1deg)}60%{transform:translate(-4px,1px) rotate(-1deg)}80%{transform:translate(4px,-1px) rotate(1deg)}}
   .crank{transform-origin:170px 313px;transition:transform .1s}
   .spin{animation:spin 1.2s ease-in-out}
   @keyframes spin{to{transform:rotate(720deg)}}
-  #capsule{position:absolute;left:50%;width:22%;aspect-ratio:1;margin-left:-11%;top:73%;
+  #capsule{position:absolute;left:55.9%;width:22%;aspect-ratio:1;margin-left:-11%;top:71%;z-index:2;
     transform:scale(.2);opacity:0;pointer-events:none;transition:none}
   #capsule.drop{animation:drop .9s cubic-bezier(.3,1.4,.5,1) forwards}
   @keyframes drop{0%{opacity:1;transform:translateY(0) scale(.3)}100%{opacity:1;transform:translateY(40px) scale(1)}}
@@ -76,41 +79,8 @@
   <p class="sub">Can't decide? Let the capsule pick your bubble tea.</p>
 
   <div class="stage" id="stage">
-    <svg id="machine" viewBox="0 -30 340 480" aria-label="Gacha machine">
-      <defs>
-        <linearGradient id="orange" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#ffc063"/><stop offset="1" stop-color="#f29a3a"/></linearGradient>
-        <linearGradient id="yellow" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#ffd27a"/><stop offset="1" stop-color="#f6ad3f"/></linearGradient>
-        <linearGradient id="cream" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#fff0cc"/><stop offset="1" stop-color="#f9dba0"/></linearGradient>
-        <radialGradient id="glass" cx=".35" cy=".3"><stop offset="0" stop-color="#fff" stop-opacity=".95"/><stop offset="1" stop-color="#e3f1f6" stop-opacity=".7"/></radialGradient>
-      </defs>
-      <ellipse cx="170" cy="436" rx="135" ry="10" fill="rgba(120,70,20,.15)"/>
-      <!-- floor balls -->
-      <circle cx="42" cy="408" r="22" fill="#f58ab5" stroke="#d96b98" stroke-width="3"/><ellipse cx="34" cy="399" rx="7" ry="4" fill="#fff" opacity=".7"/>
-      <circle cx="78" cy="420" r="18" fill="#f47a62" stroke="#d4604a" stroke-width="3"/><ellipse cx="71" cy="413" rx="6" ry="3.5" fill="#fff" opacity=".7"/>
-      <!-- base -->
-      <rect x="62" y="368" width="216" height="58" rx="26" fill="url(#cream)" stroke="#e8a64f" stroke-width="3.5"/>
-      <rect x="76" y="356" width="188" height="30" rx="14" fill="url(#cream)" stroke="#e8a64f" stroke-width="3"/>
-      <!-- body -->
-      <path d="M96 296 L244 296 L258 362 Q258 368 250 368 L90 368 Q82 368 82 362 Z" fill="url(#yellow)" stroke="#e8923a" stroke-width="3.5" stroke-linejoin="round"/>
-      <path d="M100 306 Q98 335 94 358" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".45" fill="none"/>
-      <!-- outlet -->
-      <path d="M142 366 V338 Q142 318 170 318 Q198 318 198 338 V366 Z" fill="#fff0cc" stroke="#e8a64f" stroke-width="3"/>
-      <path d="M150 366 V340 Q150 326 170 326 Q190 326 190 340 V366 Z" fill="#b97a50"/>
-      <!-- neck -->
-      <rect x="82" y="272" width="176" height="34" rx="16" fill="url(#cream)" stroke="#e8a64f" stroke-width="3.5"/>
-      <!-- globe -->
-      <circle cx="170" cy="165" r="122" fill="url(#glass)" stroke="#9dc4d3" stroke-width="5"/>
-      <g id="balls"></g>
-      <path d="M72 140 A100 100 0 0 1 125 70" stroke="#fff" stroke-width="9" stroke-linecap="round" fill="none" opacity=".85"/>
-      <circle cx="170" cy="165" r="122" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="2"/>
-      <!-- lid --><g transform="translate(0,-26)">
-      <path d="M62 62 Q62 8 170 8 Q278 8 278 62 Z" fill="url(#orange)" stroke="#e08a2e" stroke-width="4" transform="translate(0,28)"/>
-      <ellipse cx="170" cy="86" rx="118" ry="16" fill="url(#orange)" stroke="#e08a2e" stroke-width="4"/>
-      <rect x="140" y="12" width="60" height="26" rx="13" fill="url(#orange)" stroke="#e08a2e" stroke-width="4"/>
-      <ellipse cx="126" cy="48" rx="26" ry="7" fill="#fff" opacity=".5" transform="rotate(-12 126 48)"/>
-      </g><!-- knob -->
-      <g class="crank" id="crank"><rect x="148" y="300" width="44" height="26" rx="13" fill="#f58ab5" stroke="#d96b98" stroke-width="3"/><path d="M152 313h36" stroke="#fff" stroke-opacity=".7" stroke-width="3" stroke-linecap="round"/><ellipse cx="160" cy="306" rx="7" ry="3" fill="#fff" opacity=".7"/></g>
-    </svg>
+    <img id="machine" src="machine.png" alt="Gacha machine" draggable="false">
+    <button id="crank" class="hot" aria-label="Turn the crank"></button>
     <div id="capsule"></div>
   </div>
 
@@ -181,14 +151,7 @@
   const $=id=>document.getElementById(id);
   const TAGS={N:'Humble but honest.',R:'Solid choice!',SR:'Treat yourself!',SSR:'JACKPOT! Treat yourself!'};
 
-  // decorative capsules inside machine
-  const cols=['#f58ab5','#f7a35c','#f47a62','#f8cf5a','#8fd6c3','#b5db8b','#f6e3bf'];
-  const balls=$('balls'); let bh='';
-  [[135,95],[190,90],[228,112],[98,125],[148,135],[200,138],[245,152],[88,172],[132,180],[182,184],[230,192],[108,218],[152,228],[205,228],[170,248],[248,215]].forEach(([x,y],i)=>{
-    const c=cols[(i*3)%cols.length];
-    bh+=`<g><circle cx="${x}" cy="${y}" r="27" fill="${c}"/><circle cx="${x}" cy="${y}" r="27" fill="none" stroke="#000" stroke-opacity=".16" stroke-width="3"/><ellipse cx="${x-9}" cy="${y-11}" rx="9" ry="5.5" fill="#fff" opacity=".75" transform="rotate(-30 ${x-9} ${y-11})"/></g>`;
-  });
-  balls.innerHTML=bh;
+  
 
   function pickRarity(){
     state.sinceSR++;
