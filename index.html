@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>What to Eat Gacha</title>
-<meta name="claude:search" content="A capsule-toy gacha machine that picks what you should eat. Turn the crank, a capsule drops and opens to reveal a random food with a rarity tier (N, R, SR, SSR). Keeps a pull history, supports adding your own dishes. Also known as a food roulette or meal randomizer.">
+<title>Bubble Tea Gacha</title>
+<meta name="claude:search" content="A capsule-toy gacha machine that picks which bubble tea to drink. Turn the crank, a capsule drops and opens to reveal a random drink with a rarity tier (N, R, SR, SSR), plus a link to find it nearby on a map. Keeps a pull history, supports adding your own drinks. Also known as a boba roulette or drink randomizer.">
 <style>
   :root{
     --bg:#fff4e0; --ink:#3a2a1a; --card:#fffdf8; --line:#f0dcc0;
@@ -49,7 +49,8 @@
   .reveal.ssr{animation:pop .5s cubic-bezier(.2,1.6,.4,1),glow 1.4s ease-in-out infinite}
   @keyframes glow{50%{box-shadow:0 0 40px 10px var(--c),0 20px 50px rgba(0,0,0,.4)}}
   .reveal button{font-size:1rem;padding:9px 20px;border-radius:999px;border:0;background:var(--ink);color:#fff;cursor:pointer;margin:0 3px}
-  .reveal button.alt{background:none;color:var(--ink);border:1px solid var(--ink)}
+  .go{display:inline-block;font-size:1.05rem;font-weight:700;padding:11px 24px;border-radius:999px;background:linear-gradient(#ffb25e,#f29a3a);color:#fff;text-decoration:none;margin-bottom:10px;box-shadow:0 3px 0 #c9741c}
+  .reveal button.alt{margin-top:2px;background:none;color:var(--ink);border:1px solid var(--ink)}
   .confetti{position:fixed;top:-20px;font-size:1.6rem;pointer-events:none;z-index:10;animation:fall linear forwards}
   @keyframes fall{to{transform:translateY(110vh) rotate(540deg)}}
 
@@ -70,8 +71,8 @@
 </style>
 </head>
 <body>
-  <h1>🍱 What to Eat Gacha</h1>
-  <p class="sub">Can't decide? Let the capsule pick a Singapore meal for you.</p>
+  <h1>🧋 Bubble Tea Gacha</h1>
+  <p class="sub">Can't decide? Let the capsule pick your bubble tea.</p>
 
   <div class="stage" id="stage">
     <svg id="machine" viewBox="0 -30 340 480" aria-label="Gacha machine">
@@ -133,10 +134,10 @@
   </section>
 
   <section>
-    <h2>Add your own dish</h2>
+    <h2>Add your own drink</h2>
     <form id="add">
-      <input id="addEmoji" placeholder="🍜" maxlength="4" style="max-width:70px;flex:none">
-      <input id="addName" placeholder="Dish name" maxlength="30" required>
+      <input id="addEmoji" placeholder="🧋" maxlength="4" style="max-width:70px;flex:none">
+      <input id="addName" placeholder="Drink name" maxlength="30" required>
       <select id="addRar"><option>N</option><option>R</option><option>SR</option><option>SSR</option></select>
       <button class="ghost" type="submit">Add</button>
     </form>
@@ -155,22 +156,20 @@
     SSR:{label:'SSR',color:'var(--ssr)',w:3,hex:'#f5a000'}
   };
   const DEFAULTS = [
-    ['🍞','Kaya toast & kopi','N'],['🥕','Carrot cake (fried)','N'],['🍚','Chwee kueh','N'],['🌯','Popiah','N'],
-    ['🫓','Roti prata','N'],['🍜','Bak chor mee','N'],['🍜','Wonton mee','N'],['🥗','Rojak','N'],
-    ['🍜','Economic bee hoon','N'],['🥟','Curry puff','N'],['🍜','Mee goreng','N'],['🍛','Nasi lemak','N'],
-    ['🍗','Hainanese chicken rice','R'],['🍜','Char kway teow','R'],['🍜','Laksa','R'],['🍜','Hokkien mee','R'],
-    ['🍢','Satay','R'],['🫓','Murtabak','R'],['🦐','Prawn noodles','R'],['🍲','Bak kut teh','R'],
-    ['🍛','Nasi padang','R'],['🐟','Fish head bee hoon','R'],['🍜','Katong laksa','R'],
-    ['🦑','BBQ sambal stingray','SR'],['🍲','Peranakan ayam buah keluak','SR'],['🍤','Zi char dinner','SR'],['🍲','Steamboat','SR'],
-    ['🦀','Chilli crab','SSR'],['🦀','Black pepper crab','SSR'],['⭐','Michelin hawker feast','SSR']
+    ['🧋','Classic milk tea','N'],['🧋','Jasmine green milk tea','N'],['🍋','Lemon green tea','N'],['🍑','Peach oolong tea','N'],
+    ['🍵','Honey green tea','N'],['🧋','Black tea latte','N'],['🍊','Passionfruit green tea','N'],['🧋','Wintermelon milk tea','N'],
+    ['🧋','Brown sugar boba milk','R'],['🧋','Taro milk tea','R'],['🧋','Thai milk tea','R'],['🧋','Hokkaido milk tea','R'],
+    ['🍓','Strawberry yogurt tea','R'],['🥭','Mango green tea','R'],['🍮','Pudding milk tea','R'],['🍵','Matcha latte','R'],
+    ['🧀','Cheese foam oolong','SR'],['🥭','Mango pomelo sago','SR'],['🍫','Chocolate boba shake','SR'],['🥥','Coconut jelly milk tea','SR'],
+    ['🍵','Premium Uji matcha','SSR'],['🧋','Tiger-stripe brown sugar boba','SSR'],['⭐','Fresh-brewed signature special','SSR']
   ];
-  const KEY='eatGacha.sg.v1';
+  const KEY='bobaGacha.v1';
   let state = {pool:DEFAULTS.map(([e,n,r])=>({e,n,r})), history:[], pulls:0, sinceSR:0};
   try{const s=JSON.parse(localStorage.getItem(KEY)); if(s&&s.pool&&s.pool.length) state=Object.assign(state,s);}catch(e){}
   const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){}};
 
   const $=id=>document.getElementById(id);
-  const TAGS={N:'Humble but honest.',R:'Solid choice!',SR:'Treat yourself!',SSR:'JACKPOT! Go celebrate!'};
+  const TAGS={N:'Humble but honest.',R:'Solid choice!',SR:'Treat yourself!',SSR:'JACKPOT! Treat yourself!'};
 
   // decorative capsules inside machine
   const cols=['#f58ab5','#f7a35c','#f47a62','#f8cf5a','#8fd6c3','#b5db8b','#f6e3bf'];
@@ -226,11 +225,12 @@
     box.style.setProperty('--c',R.color.startsWith('var')?R.hex:R.color);
     box.className='reveal'+(item.r==='SSR'?' ssr':'');
     box.innerHTML=`<span class="rar">${R.label}</span><div class="emoji">${item.e}</div><div class="name"></div><p class="tag">${TAGS[item.r]}</p>
-      <button id="ok">Let's eat!</button><button class="alt" id="again">Pull again</button>`;
+      <a class="go" id="ok" target="_blank" rel="noopener">📍 Find nearby</a><br><button class="alt" id="again">Pull again</button><button class="alt" id="closeBtn">Close</button>`;
+    $('ok').href='https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(item.n+' bubble tea near me');
     box.querySelector('.name').textContent=item.n;
     $('overlay').classList.add('show');
     if(item.r==='SR'||item.r==='SSR') confetti(item.r==='SSR'?60:30);
-    $('ok').onclick=close;
+    $('closeBtn').onclick=close; $('overlay').onclick=e=>{if(e.target===$('overlay'))close()};
     $('again').onclick=()=>{close();setTimeout(pull,150)};
     render();
   }
@@ -240,7 +240,7 @@
     busy=false; $('pull').disabled=false;
   }
   function confetti(n){
-    const set=['🎉','✨','⭐','🍀','🎊','🍣','🍱'];
+    const set=['🎉','✨','⭐','🍀','🎊','🧋','🍵'];
     for(let i=0;i<n;i++){
       const s=document.createElement('div'); s.className='confetti'; s.textContent=set[i%set.length];
       s.style.left=Math.random()*100+'vw'; s.style.animationDuration=(1.8+Math.random()*2)+'s'; s.style.animationDelay=Math.random()*.6+'s';
@@ -274,7 +274,7 @@
   $('add').onsubmit=ev=>{
     ev.preventDefault();
     const n=$('addName').value.trim(); if(!n) return;
-    state.pool.push({e:$('addEmoji').value.trim()||'🍽️',n,r:$('addRar').value});
+    state.pool.push({e:$('addEmoji').value.trim()||'🧋',n,r:$('addRar').value});
     save(); $('addName').value=''; $('addEmoji').value=''; render();
   };
   document.addEventListener('keydown',e=>{ if(e.code==='Space'&&e.target===document.body&&!busy){e.preventDefault();pull();} });
