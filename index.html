@@ -71,7 +71,7 @@
 </head>
 <body>
   <h1>🍱 What to Eat Gacha</h1>
-  <p class="sub">Can't decide? Let the capsule choose for you.</p>
+  <p class="sub">Can't decide? Let the capsule pick a Singapore meal for you.</p>
 
   <div class="stage" id="stage">
     <svg id="machine" viewBox="0 0 340 460" aria-label="Gacha machine">
@@ -136,14 +136,16 @@
     SSR:{label:'SSR',color:'var(--ssr)',w:3,hex:'#f5a000'}
   };
   const DEFAULTS = [
-    ['🍚','Plain rice bowl','N'],['🍞','Toast & eggs','N'],['🥪','Sandwich','N'],['🍜','Instant noodles','N'],
-    ['🌭','Hot dog','N'],['🥗','Salad','N'],['🍙','Onigiri','N'],['🥟','Dumplings','N'],['🍟','Fries & burger','N'],['🍳','Fried egg rice','N'],
-    ['🍝','Pasta','R'],['🍛','Curry rice','R'],['🍕','Pizza','R'],['🌮','Tacos','R'],['🍲','Hot pot','R'],
-    ['🍔','Cheeseburger','R'],['🥘','Stew','R'],['🌯','Burrito','R'],['🍗','Fried chicken','R'],['🍜','Ramen','R'],
-    ['🍣','Sushi','SR'],['🥩','Steak','SR'],['🍖','Korean BBQ','SR'],['🦞','Seafood feast','SR'],['🍤','Tempura set','SR'],
-    ['🦆','Roast duck','SSR'],['🍱','Omakase','SSR'],['🦀','All-you-can-eat crab','SSR']
+    ['🍞','Kaya toast & kopi','N'],['🥕','Carrot cake (fried)','N'],['🍚','Chwee kueh','N'],['🌯','Popiah','N'],
+    ['🫓','Roti prata','N'],['🍜','Bak chor mee','N'],['🍜','Wonton mee','N'],['🥗','Rojak','N'],
+    ['🍜','Economic bee hoon','N'],['🥟','Curry puff','N'],['🍜','Mee goreng','N'],['🍛','Nasi lemak','N'],
+    ['🍗','Hainanese chicken rice','R'],['🍜','Char kway teow','R'],['🍜','Laksa','R'],['🍜','Hokkien mee','R'],
+    ['🍢','Satay','R'],['🫓','Murtabak','R'],['🦐','Prawn noodles','R'],['🍲','Bak kut teh','R'],
+    ['🍛','Nasi padang','R'],['🐟','Fish head bee hoon','R'],['🍜','Katong laksa','R'],
+    ['🦑','BBQ sambal stingray','SR'],['🍲','Peranakan ayam buah keluak','SR'],['🍤','Zi char dinner','SR'],['🍲','Steamboat','SR'],
+    ['🦀','Chilli crab','SSR'],['🦀','Black pepper crab','SSR'],['⭐','Michelin hawker feast','SSR']
   ];
-  const KEY='eatGacha.v1';
+  const KEY='eatGacha.sg.v1';
   let state = {pool:DEFAULTS.map(([e,n,r])=>({e,n,r})), history:[], pulls:0, sinceSR:0};
   try{const s=JSON.parse(localStorage.getItem(KEY)); if(s&&s.pool&&s.pool.length) state=Object.assign(state,s);}catch(e){}
   const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){}};
