@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Bubble Tea Gacha</title>
-<meta name="claude:search" content="A capsule-toy gacha machine that picks which bubble tea to drink. Turn the crank, a capsule drops and opens to reveal a random drink with a rarity tier (N, R, SR, SSR), plus a link to find it nearby on a map. Keeps a pull history, supports adding your own drinks. Also known as a boba roulette or drink randomizer.">
+<meta name="claude:search" content="A capsule-toy gacha machine that picks which bubble tea to drink. Turn the crank, a capsule drops and opens to reveal a random drink with a rarity tier (N, R, SR, SSR), plus a link to find it nearby on a map. Supports adding your own drinks and shops. Also known as a boba roulette or drink randomizer.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Quicksand:wght@500;600;700&display=swap" rel="stylesheet">
 <style>
   :root{
@@ -134,24 +134,7 @@
   <button class="pull" id="pull">Turn the crank!</button>
   <div class="stats" id="stats"></div>
 
-  <section>
-    <h2>Drop rates</h2>
-    <div class="rates">
-      <span><span class="chip" style="background:var(--n)">N</span> 55%</span>
-      <span><span class="chip" style="background:var(--r)">R</span> 30%</span>
-      <span><span class="chip" style="background:var(--sr)">SR</span> 12%</span>
-      <span><span class="chip" style="background:var(--ssr)">SSR</span> 3%</span>
-    </div>
-    <div class="stats">Pity: a guaranteed SR or better every 10 pulls.</div>
-  </section>
-
-  <section>
-    <h2>History</h2>
-    <ul id="history"></ul>
-    <div class="row" style="margin-top:8px"><button class="ghost" id="clear">Clear history</button></div>
-  </section>
-
-  <section>
+      <section>
     <h2>Shops</h2>
     <div class="stats">Each pull also picks a shop. Remove or add yours.</div>
     <div class="pool" id="brands"></div>
@@ -274,13 +257,6 @@
   }
 
   function render(){
-    const h=$('history'); h.innerHTML='';
-    if(!state.history.length){h.innerHTML='<li class="empty">No pulls yet. Turn the crank!</li>';}
-    state.history.forEach(x=>{
-      const li=document.createElement('li');
-      li.innerHTML=`<span class="chip" style="background:${RARITY[x.r].hex}">${x.r}</span><span style="font-size:1.4rem">${x.e}</span><span></span>`;
-      li.lastChild.textContent=x.n+(x.b?' @ '+x.b:''); h.appendChild(li);
-    });
     const p=$('pool'); p.innerHTML='';
     state.pool.forEach((x,i)=>{
       const s=document.createElement('span'); s.style.borderColor=RARITY[x.r].hex;
@@ -303,7 +279,6 @@
   $('crank').style.cursor='pointer'; $('crank').onclick=pull;
   $('addBrand').onsubmit=ev=>{ev.preventDefault();const v=$('brandName').value.trim();if(!v)return;state.brands.push(v);save();$('brandName').value='';render()};
   $('resetBrands').onclick=()=>{state.brands=BRANDS.slice();save();render()};
-  $('clear').onclick=()=>{state.history=[];save();render()};
   $('reset').onclick=()=>{state.pool=DEFAULTS.map(([e,n,r])=>({e,n,r}));save();render()};
   $('add').onsubmit=ev=>{
     ev.preventDefault();
