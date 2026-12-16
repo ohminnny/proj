@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Bubble Tea Gacha</title>
-<meta name="claude:search" content="A capsule-toy gacha machine that picks which bubble tea to drink. Turn the crank, a capsule drops and opens to reveal a random drink with a rarity tier (N, R, SR, SSR), plus a link to find it nearby on a map. Supports adding your own drinks and shops. Also known as a boba roulette or drink randomizer.">
+<meta name="claude:search" content="A capsule-toy gacha machine that picks which bubble tea to drink. Turn the crank, a capsule drops and opens to reveal a random drink with a rarity tier (N, R, SR, SSR), plus a link to find it nearby on a map. Also known as a boba roulette or drink randomizer.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Quicksand:wght@500;600;700&display=swap" rel="stylesheet">
 <style>
   :root{
@@ -134,27 +134,7 @@
   <button class="pull" id="pull">Turn the crank!</button>
   <div class="stats" id="stats"></div>
 
-      <section>
-    <h2>Shops</h2>
-    <div class="stats">Each pull also picks a shop. Remove or add yours.</div>
-    <div class="pool" id="brands"></div>
-    <form id="addBrand"><input id="brandName" placeholder="Shop name" maxlength="30"><button class="ghost" type="submit">Add</button></form>
-    <div class="row" style="margin-top:8px"><button class="ghost" id="resetBrands">Reset shops</button></div>
-  </section>
-
-  <section>
-    <h2>Add your own drink</h2>
-    <form id="add">
-      <input id="addEmoji" placeholder="🧋" maxlength="4" style="max-width:70px;flex:none">
-      <input id="addName" placeholder="Drink name" maxlength="30" required>
-      <select id="addRar"><option>N</option><option>R</option><option>SR</option><option>SSR</option></select>
-      <button class="ghost" type="submit">Add</button>
-    </form>
-    <div class="pool" id="pool"></div>
-    <div class="row" style="margin-top:8px"><button class="ghost" id="reset">Reset to defaults</button></div>
-  </section>
-
-  <div id="overlay"><div class="reveal" id="reveal"></div></div>
+          <div id="overlay"><div class="reveal" id="reveal"></div></div>
 
 <script>
 (function(){
@@ -257,35 +237,11 @@
   }
 
   function render(){
-    const p=$('pool'); p.innerHTML='';
-    state.pool.forEach((x,i)=>{
-      const s=document.createElement('span'); s.style.borderColor=RARITY[x.r].hex;
-      s.textContent=`${x.e} ${x.n} `;
-      const d=document.createElement('a'); d.textContent='×'; d.style.cursor='pointer'; d.title='Remove';
-      d.onclick=()=>{ if(state.pool.length>1){state.pool.splice(i,1);save();render();} };
-      s.appendChild(d); p.appendChild(s);
-    });
-    const bp=$('brands'); bp.innerHTML='';
-    state.brands.forEach((x,i)=>{
-      const s=document.createElement('span'); s.textContent=x+' ';
-      const d=document.createElement('a'); d.textContent='×'; d.style.cursor='pointer';
-      d.onclick=()=>{state.brands.splice(i,1);save();render()};
-      s.appendChild(d); bp.appendChild(s);
-    });
     $('stats').textContent=`Total pulls: ${state.pulls} · Next guaranteed SR+ in ${Math.max(1,10-state.sinceSR)} pull${10-state.sinceSR===1?'':'s'}`;
   }
 
   $('pull').onclick=pull;
   $('crank').style.cursor='pointer'; $('crank').onclick=pull;
-  $('addBrand').onsubmit=ev=>{ev.preventDefault();const v=$('brandName').value.trim();if(!v)return;state.brands.push(v);save();$('brandName').value='';render()};
-  $('resetBrands').onclick=()=>{state.brands=BRANDS.slice();save();render()};
-  $('reset').onclick=()=>{state.pool=DEFAULTS.map(([e,n,r])=>({e,n,r}));save();render()};
-  $('add').onsubmit=ev=>{
-    ev.preventDefault();
-    const n=$('addName').value.trim(); if(!n) return;
-    state.pool.push({e:$('addEmoji').value.trim()||'🧋',n,r:$('addRar').value});
-    save(); $('addName').value=''; $('addEmoji').value=''; render();
-  };
   document.addEventListener('keydown',e=>{ if(e.code==='Space'&&e.target===document.body&&!busy){e.preventDefault();pull();} });
   render();
 })();
