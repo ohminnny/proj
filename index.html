@@ -221,9 +221,11 @@
     return it;
   }
 
+  const BALLS=['#f58ab5','#f7a35c','#f47a62','#f8cf5a','#8fd6c3','#b5db8b','#f6e3bf'];
   function capsuleSVG(c){
-    return `<svg viewBox="0 0 70 70" width="100%" height="100%"><circle cx="35" cy="35" r="32" fill="${c}" stroke="#0004" stroke-width="3"/><path d="M3 35h64" stroke="#fffa" stroke-width="4"/><circle cx="24" cy="22" r="6" fill="#fff9"/></svg>`;
+    return `<svg viewBox="0 0 70 70" width="100%" height="100%"><circle cx="35" cy="35" r="32" fill="${c}"/><circle cx="35" cy="35" r="32" fill="none" stroke="#000" stroke-opacity=".16" stroke-width="3"/><ellipse cx="24" cy="21" rx="11" ry="6.5" fill="#fff" opacity=".75" transform="rotate(-30 24 21)"/></svg>`;
   }
+
 
   let busy=false;
   function pull(){
@@ -233,7 +235,7 @@
     state.history.unshift({e:item.e,n:item.n,r:item.r,b:item.b,t:Date.now()});
     state.history=state.history.slice(0,50); save();
     const m=$('machine'), cr=$('crank'), cap=$('capsule');
-    cap.innerHTML=capsuleSVG(RARITY[item.r].hex);
+    cap.innerHTML=capsuleSVG(BALLS[Math.floor(Math.random()*BALLS.length)]);
     cap.className='';
     m.classList.add('shake'); cr.classList.add('spin');
     setTimeout(()=>{ m.classList.remove('shake'); cr.classList.remove('spin'); void cap.offsetWidth; cap.classList.add('drop'); },1200);
